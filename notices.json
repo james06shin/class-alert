@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T14:31:30+00:00",
+  "updated": "2026-12-27T19:09:57+00:00",
   "boards": {
     "ku-study": {
       "school": "ku",
@@ -31,7 +31,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/2/000110000000002540/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-27T14:31:30+00:00",
+      "checked": "2026-12-27T19:09:57+00:00",
       "stale": false
     },
     "ku-grant": {
@@ -100,7 +100,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/3/000100000000003602/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-27T14:31:30+00:00",
+      "checked": "2026-12-27T19:09:57+00:00",
       "stale": false
     },
     "hy-grant": {
@@ -181,7 +181,7 @@
           "url": "https://sc.hanyang.ac.kr/-12?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=149513"
         }
       ],
-      "checked": "2026-12-27T14:31:30+00:00",
+      "checked": "2026-12-27T19:09:57+00:00",
       "stale": false
     },
     "kh-study": {
@@ -250,7 +250,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=320347"
         }
       ],
-      "checked": "2026-12-27T14:31:30+00:00",
+      "checked": "2026-12-27T19:09:57+00:00",
       "stale": false
     },
     "kh-grant": {
@@ -319,7 +319,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323839"
         }
       ],
-      "checked": "2026-12-27T14:31:30+00:00",
+      "checked": "2026-12-27T19:09:57+00:00",
       "stale": false
     },
     "kh-general": {
@@ -388,7 +388,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323450"
         }
       ],
-      "checked": "2026-12-27T14:31:30+00:00",
+      "checked": "2026-12-27T19:09:57+00:00",
       "stale": false
     }
   }
