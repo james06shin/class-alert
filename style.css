@@ -255,3 +255,25 @@ summary{cursor:pointer;font-weight:600}
 }
 @media(max-width:450px){.art{width:26%;right:-1%;top:25px}.spotlight .intro h1{max-width:100%}.spotlight .intro p{max-width:74%}}
 @media(max-width:375px){.art{display:none}.spotlight .intro p{max-width:100%}.spotlight .intro{padding:15px 13px}}
+.heroButtons{flex-wrap:wrap;gap:12px 20px}
+.kuBox{border:1px dashed #d8acba;background:#fff7f8;border-radius:13px;text-align:center;padding:18px 12px;margin-block:16px}
+.kuBox b{display:block;font-size:14px}
+#kuMark{display:inline-flex;align-items:center;gap:10px;background:#951638;color:white;border-radius:11px;padding:12px 24px;margin:14px auto 0;cursor:grab;font-weight:700;box-shadow:0 3px 8px #75102e2b}
+#kuMark:before{content:'⠿';font:19px/1 system-ui;color:#fdd4df}
+#kuMark:hover{background:#78112d}
+.kuLogin{font-weight:bold;color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.kuFile input{font-size:13px}
+.kuCourse{border-top:1px solid var(--border);padding:10px 0}
+.kuCourse details,.kuCourse .fine{margin-top:5px;padding-left:27px}
+.kuCourse label input{flex:none}
+.kuCourse ul{padding-left:12px}
+.kuCourse summary{color:#555764;font-size:13px}
+@media(max-width:600px){
+ .spotlight .intro{width:100%}
+ .heroButtons{font-size:12px;gap:10px 14px}
+ .heroButtons button:first-child{gap:5px;font-size:13px;padding:9px 10px}
+ .heroButtons button:first-child span{display:none}
+ .spotlight .intro h1{font-size:clamp(17px,4.7vw,22px)}
+ .art{width:24%;right:0;top:28px}
+}
+@media(max-width:375px){.heroButtons{gap:8px 12px}.heroButtons button:first-child{width:100%;justify-content:center}}

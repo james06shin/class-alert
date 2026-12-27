@@ -37,7 +37,7 @@ test('종일과 UTC 시각 처리',()=>{
 
 ctx.KuAlerts=require('../alerts.js');
 ctx.URL=URL;
-for(const name of ['matching.js','campus.js'])vm.runInContext(code(name),ctx);
+for(const name of ['matching.js','campus.js','ku-link.js'])vm.runInContext(code(name),ctx);
 const {Match,Campus}=ctx;
 test('기본 체험 결과는 미완료 영상과 퀴즈, 과제는 캘린더에서 일치',()=>{
  const ex=Match.example(t),result=Match.compare(parse(ex.text),parse(ex.calendar),t);
@@ -101,4 +101,45 @@ test('기존 공지와 재수집은 무알림, 선택한 키워드만 새 알림
  boards[0][1].checked='2099-10-01T00:00:00Z';
  posts.push({board:boards[0][0],title:'신규 장학 공지',id:'new1'},{board:boards[0][0],title:'다른 소식',id:'new2'});
  assert.equal(run().length,1);assert.equal(run().length,0);
+});
+const {KuLink}=ctx;
+const packet=(items,at=t)=>({type:'ku-reader-1',at,courses:[{id:'312',course:'실습',items}]});
+const kuData=()=>({items:[],memory:{}});
+function sync(data,rows,at=t){
+ const pack=KuLink.parse(packet(rows,at));
+ const summary=KuLink.merge(data,pack.courses[0].items,pack.at);
+ const result=check(data.items,data.memory,t);
+ data.memory=result.state;
+ return {...summary,events:result.events};
+}
+test('학교 목록 첫 반영은 기준점으로 쓰고 새 글·기한 변경만 감지',()=>{
+ const data=kuData();
+ const a={kind:'assignment',id:'42',title:'제출 과제',done:false,time:t+48*3600000};
+ const b={kind:'board',title:'교안',time:t-600000};
+ const c={kind:'notice',id:'7',title:'공지',time:t-600000};
+ assert.equal(sync(data,[a,b,c]).events.length,0);
+ const second=[{...a,time:t+72*3600000},b,c,{...b,time:t-1000}];
+ const change=sync(data,second,t+1000);
+ assert.deepEqual(change.events.map(e=>e.reason),['마감 변경','새 게시글']);
+ assert.equal(sync(data,second,t+2000).events.length,0);
+ assert.equal(sync(data,[a],t).older,1);
+ assert.equal(data.items.length,4);
+ assert.equal(data.items[0].due,t+72*3600000);
+});
+test('미시청 마감만 알림, 파일에서 파일 작성자나 점수 등 임의 필드 제거',()=>{
+ const data=kuData();
+ const a={kind:'video',id:'1',time:t+3600000,title:'1차시',writer:'unknown',score:99,duration:'31:22',done:false};
+ const items=[a,{...a,id:'2',done:true},{...a,id:'3',required:false},{...a,id:'4',time:null}];
+ const first=sync(data,items);
+ assert.equal(first.events.length,1);
+ assert.equal(data.items[0].duration,'31:22');
+ assert(!('writer' in data.items[0]));assert(!('score' in data.items[0]));
+ assert.equal(sync(data,[{...a,done:true}],t+1).events.length,0);
+ assert(data.items[0].done);
+ assert.equal(data.items.length,4);
+});
+test('허용된 자료 형식과 날짜만 가져오기',()=>{
+ assert.throws(()=>KuLink.parse({}));
+ assert.throws(()=>KuLink.parse(packet([{kind:'notice',title:'공지',time:null}])));
+ assert.throws(()=>KuLink.parse(packet([{kind:'constructor',title:'다른 형식',time:t}])));
 });

@@ -32,11 +32,12 @@ const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{canS
 const button=(action,text,ico='',cls='quiet',extra='')=>`<button class="${cls}" data-act="${action}" ${extra}>${ico?icon(ico):''}${text}</button>`;
 const notifyOK=()=>window.isSecureContext&&'Notification'in window&&Notification.permission==='granted';
 const remaining=x=>Math.ceil((dueOf(x)-now())/60000);
-const late=x=>!post(x.kind)&&dueOf(x)<=now()&&!x.done;
+const late=x=>!post(x.kind)&&dueOf(x)!=null&&dueOf(x)<=now()&&!x.done;
 const status=x=>{
  if(x.done)return '완료';
  if(post(x.kind))return x.kind==='notice'?'공지':'게시글';
  if(x.required===false)return '출결 제외';
+ if(dueOf(x)==null)return '기한 미정';
  if(late(x))return '마감 지남';
  let n=remaining(x);
  return n<60?Math.max(1,n)+'분 남음':n<2880?Math.floor(n/60)+'시간 남음':Math.floor(n/1440)+'일 남음';
@@ -50,6 +51,11 @@ function receive(rows){
  persist();render();
 }
 const campus=Campus.install({$,esc,icon,get:()=>data,persist,toast,receive});
+const ku=KuLink.install({$,esc,icon,button,dialog,modal,get:()=>data,commit:({added,changed,older})=>{
+  modal.close();view='tasks';filter='all';limit=25;showOld=false;
+  const n=update();
+  toast('추가 '+added+'건 · 변경 '+changed+'건 · 알림 '+n+'건'+(older?' · 이전 기록 '+older+'건 제외':''));
+}});
 function update(silent=false){
  const result=check(data.items,data.memory);
  data.memory=result.state;
@@ -91,12 +97,12 @@ function render(){
  const archive=all.filter(x=>x.done||late(x)||x.required===false);
  const posts=all.filter(x=>post(x.kind)).sort((a,b)=>b.posted-a.posted);
  const inbox=view==='inbox', empty=all.length===0;
- const active=all.filter(x=>!x.done&&!isPost(x)&&!late(x)&&x.required!==false).sort((a,b)=>dueOf(a)-dueOf(b));
+ const active=all.filter(x=>!x.done&&!isPost(x)&&!late(x)&&x.required!==false).sort((a,b)=>(dueOf(a)??Infinity)-(dueOf(b)??Infinity));
  $('week').innerHTML=Array.from({length:7},(_,i)=>{
    const time=now()+i*86400000;
    const d=day(time);
    const short='일월화수목금토'[new Date(d).getUTCDay()];
-   const due=active.filter(x=>x.required!==false&&day(dueOf(x))===d).length;
+   const due=active.filter(x=>dueOf(x)!=null&&day(dueOf(x))===d).length;
    return `<span class="datecell ${i?'':'today'} ${due?'hasdue':''}" title="${formatTime(time).split(' ').slice(0,2).join(' ')} 마감 ${due}건"><small>${short}</small><strong>${+d.slice(-2)}</strong></span>`;
  }).join('');
  const sample=all.filter(x=>x.sample).length;
@@ -121,12 +127,15 @@ function render(){
  }
  $('rows').innerHTML=rows||`<div class="blank">${inbox?'아직 받은 알림이 없어요.':'이 분류에 등록한 일정이 없어요.'}</div>`;
  const on=data.notify&&notifyOK();
- $('context').innerHTML=`<div class="boxhead"><h2>캘린더 비교</h2></div><p class="helper">주차학습 목록에서 캘린더에 빠진 마감을 찾아요.</p>${button('compare','누락 일정 찾기','clock','wide')}
+ $('context').innerHTML=`<div class="boxhead"><h2>고대 LMS</h2><span class="pill dim">PC 베타</span></div>
+ <p class="helper">${data.kuLast?'마지막 반영 · '+formatTime(data.kuLast):'고대 LMS에서 즐겨찾기로 과목을 한 번에 확인해요.'}</p>
+ ${button('kuGuide','고대 LMS 가져오기','refresh','wide')}
+ <hr><div class="boxhead"><h2>캘린더 비교</h2></div><p class="helper">주차학습 목록에서 캘린더에 빠진 마감을 찾아요.</p>${button('compare','누락 일정 찾기','clock','wide')}
  <hr><div class="boxhead"><h2>웹 알림</h2><span class="pill ${on?'new':'dim'}">${on?'켜짐':'알림함만'}</span></div>
  <p class="helper">마감 24시간 전과 3시간 전에 알려드려요. 새 글과 기한 변경은 목록을 다시 가져올 때 확인해요.</p>
  ${button('notify',on?'브라우저 알림 끄기':'브라우저 알림 켜기','chat','wide')}
  <p class="fine">탭이 열려 있을 때 확인해요. 다시 방문하면 아직 기한이 남은 일정을 확인해요.</p>
- ${active.some(x=>x.required!==false)?`<div class="export">${button('export','남은 일정 내보내기 (.ics)','clock','tool')}<p class="fine">휴대폰 캘린더에 추가하고 알림 설정을 확인하세요. 파일은 자동으로 갱신되지 않아요.</p></div>`:''}`;
+ ${active.some(x=>dueOf(x)>now())?`<div class="export">${button('export','남은 일정 내보내기 (.ics)','clock','tool')}<p class="fine">휴대폰 캘린더에 추가하고 알림 설정을 확인하세요. 파일은 자동으로 갱신되지 않아요.</p></div>`:''}`;
  $('preview').innerHTML=empty?`<h2>이렇게 시작해요</h2><ol><li>수업 목록을 복사해 붙여넣어요.</li><li>인식한 날짜와 시간을 확인해요.</li><li>끝낸 항목을 체크하면 알림이 멈춰요.</li></ol>${button('help','지원하는 입력 형식 보기','quiz')}`:
  `<div class="boxhead"><h2>일정 관리</h2>${button('manual','직접 추가','assignment')}</div>
  <div class="stat"><span>미완료 영상</span><strong>${active.filter(x=>x.kind==='video').length}개</strong></div>
@@ -233,7 +242,7 @@ function edit(rows,idx=null,skipped=0){
  <label>제목<input data-title maxlength="180" placeholder="예) 실습 과제" value="${esc(x.title)}"></label>
  <div class="pair"><label>과목명<input data-group maxlength="80" value="${esc(x.course)}" placeholder="내 수업"></label>
  <label>분류<select data-kind>${options(x.kind)}</select></label></div>
- <label><span data-what>${post(x.kind)?'게시 시각':x.kind==='video'?'출석 인정 마감':'마감 시각'}</span><input type="datetime-local" data-time value="${minute(stamp(x))}"></label>
+ <label><span data-what>${post(x.kind)?'게시 시각':x.kind==='video'?'출석 인정 마감':'마감 시각'}</span><input type="datetime-local" data-time value="${stamp(x)==null?'':minute(stamp(x))}"></label>
  <label class="enable" data-att ${x.kind==='video'?'':'hidden'}><input type="checkbox" data-req ${x.required!==false?'checked':''}> 출결 대상 영상</label>
  </section>`).join('')}
  <div class="savebar">${idx!==null?button('delete','삭제','','quiet danger'):lastMode!=='manual'?button('back','다시 입력'):''}
@@ -245,13 +254,15 @@ function save(){
   const f=q=>box.querySelector('[data-'+q+']');
   if(f('use')&&!f('use').checked)continue;
   const src=drafts[+box.dataset.index],title=f('title').value.trim(),kind=f('kind').value;
-  const t=fromInput(f('time').value);
-  if(!title||!Number.isFinite(t)){(!title?f('title'):f('time')).focus();throw Error('제목과 날짜를 모두 확인해 주세요.')}
+  const undated=src.ku&&!post(kind)&&!f('time').value;
+  const t=undated?null:fromInput(f('time').value);
+  if(!title||(!undated&&!Number.isFinite(t))){(!title?f('title'):f('time')).focus();throw Error('제목과 날짜를 모두 확인해 주세요.')}
   const x=row(title,f('group').value,kind,t);
   if(src.kind===kind&&src.course===x.course&&src.title===title)x.id=src.id;
   if(kind==='video'){x.required=f('req').checked;if(src.duration)x.duration=src.duration}
   if(src.sample){x.sample=true;if(!x.id.startsWith('example-'))x.id='example-'+x.id}
   if(src.calendar)x.calendar=true;
+  if(src.ku&&src.kind===kind)Object.assign(x,{ku:true,kuChecked:src.kuChecked,id:src.id,courseId:src.courseId});
   if(!post(kind))x.done=Boolean(src.done);
   const ident=keyOf(x);
   if(selected.has(ident)&&stamp(selected.get(ident))!==t)throw Error('같은 과목에 같은 이름의 일정이 있어요. 제목에 주차나 회차를 추가해 주세요.');
@@ -296,6 +307,7 @@ document.addEventListener('click',async ev=>{
  try{
   if(target){view=target;filter='all';limit=25;render();return}
   if(campus.action(act,k,i))return;
+  if(ku.action(act))return;
   if(act==='compare'||act==='compareDemo'){compareForm(act==='compareDemo');return}
   if(act==='runCompare'){await compareNow();return}
   if(act==='compareBack'){compareForm(false,comparison);return}
@@ -374,7 +386,7 @@ window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){
  if(next.campus?.school!==data.campus?.school)campus.reset();
  data=next;render();
 }});
-update();campus.sync();setInterval(tick,60000);setInterval(()=>campus.sync(),5*60000);
+update();ku.start();campus.sync();setInterval(tick,60000);setInterval(()=>campus.sync(),5*60000);
 })();
 
 
