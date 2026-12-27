@@ -4,25 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#971838">
-<title>수업 알림</title><meta name="description" content="수업 목록을 붙여넣거나 캘린더 파일을 가져와 과제, 퀴즈, 영상 마감과 새 소식을 한곳에서 관리하세요.">
-<link rel="stylesheet" href="style.css">
+<title>수업 알림</title><meta name="description" content="고려대·한양대·경희대 학교 공지를 모아 보고, LearningX 주차학습과 캘린더를 비교해 빠진 마감을 찾아보세요.">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header>
 <div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><rect x="2" y="4" width="28" height="26" rx="7" fill="#9b1539"/><path d="M10 2v6M22 2v6M7 11h18m-15 8 4 4 8-8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>수업 알림</div>
-<nav aria-label="화면 선택"><button data-view="tasks">내 일정</button><button data-view="inbox">알림함 <span id="unread"></span></button></nav>
+<nav aria-label="화면 선택"><button data-view="campus">학교 공지</button><button data-view="tasks">내 일정</button><button data-view="inbox">알림함 <span id="unread"></span></button></nav>
 <button class="open" data-act="add"><span aria-hidden="true">＋</span> 가져오기</button>
 </div></header>
 <main class="wrap">
-<section class="banner">
+<section class="banner" id="calendarBanner" hidden>
 <div class="intro">
 <div class="topline"><span class="chip" id="mode"></span><span id="stamp"></span></div>
 <h1 id="title"></h1>
 <p id="summary"></p>
 </div><div class="week" id="week" aria-label="오늘부터 7일간의 마감 일정"></div>
 </section>
-<div class="grid">
+<section class="banner spotlight" id="campusBanner">
+<div class="intro">
+<div class="topline"><span class="chip">LearningX</span>주차학습 · 과제 · 퀴즈</div>
+<h1>캘린더에 <em>빠진 마감</em>이 있나요?</h1>
+<p>수업 목록과 캘린더를 비교해 놓친 일정을 찾아보세요.</p>
+<div class="heroButtons"><button data-act="compare">누락 일정 찾기 <span aria-hidden="true">→</span></button><button data-act="compareDemo">예시로 체험</button></div>
+</div>
+<svg class="art" viewBox="0 0 340 210" aria-hidden="true" fill="none">
+<g transform="rotate(8 177 104)">
+<rect x="86" y="37" width="191" height="157" rx="22" fill="#57051f" opacity=".3"/>
+<rect x="86" y="29" width="191" height="157" rx="22" fill="#fff4ed"/>
+<path d="M86 50a21 21 0 0 1 21-21h149a21 21 0 0 1 21 21v19H86Z" fill="#ffcf82"/>
+<path d="M128 20v23m107-23v23" stroke="#712039" stroke-width="12" stroke-linecap="round"/>
+<path d="M115 94h142m-142 32h142m-142 32h142" stroke="#f4c8c3" stroke-dasharray="5 34" stroke-linecap="round" stroke-width="16"/>
+<rect x="172" y="105" width="42" height="42" rx="12" fill="#b7224b"/>
+<path d="m183 126 7 7 13-15" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="rotate(-10 87 135)"><rect x="34" y="99" width="96" height="72" rx="19" fill="#60233d" opacity=".25"/><rect x="34" y="94" width="96" height="72" rx="19" fill="#ffd9df"/><path d="m73 114 25 16-25 16Z" fill="#a41640" stroke="#a41640" stroke-linejoin="round" stroke-width="5"/></g>
+<path d="M297 28v31m-15-15h30M50 41v19M40 50h20" stroke="#ffe1a0" stroke-width="5" stroke-linecap="round"/>
+</svg>
+</section>
+<section id="campus" class="grid">
+<section class="panel feed">
+<div class="feedhead"><h2>학교 공지 <small id="postCount"></small></h2><button class="quiet" data-act="refreshFeed"><span data-icon="refresh"></span> 새로고침</button></div>
+<div class="schools" id="schools" aria-label="대학 선택"></div>
+<div class="boardBar"><div class="filters" id="boards"></div><span id="feedTime" class="meta"></span></div>
+<div id="posts" aria-live="polite"><div class="blank">학교 공지를 불러오고 있어요.</div></div>
+</section>
+<aside>
+<section class="panel tools" id="watch">
+<div class="boxhead"><h2>관심 키워드</h2><span class="pill dim" id="watchSchool"></span></div>
+<p class="helper">키워드가 포함된 새 공지를 알림함에 모아요. 비워 두면 선택한 학교의 새 공지를 모두 받아요.</p>
+<form id="wordForm"><input id="word" placeholder="예) 장학, 수강신청" aria-label="관심 키워드" maxlength="80" autocomplete="off"><button type="submit">추가</button></form>
+<div id="wordList"></div>
+<button id="matches" data-act="matches" class="wide"></button>
+<p class="fine" id="watchHint"></p>
+</section>
+<section class="panel preview" id="sources"></section>
+<section class="panel preview shortcuts">
+<h2>내 수업 관리</h2>
+<button data-act="paste"><span data-icon="board"></span>강의자료실 · 과제 붙여넣기</button>
+<button data-act="ics"><span data-icon="clock"></span>캘린더 파일 가져오기</button>
+<button data-act="notify" id="campusNotify"></button>
+</section>
+</aside>
+</section>
+<div class="grid" id="personal" hidden>
 <section class="panel feed">
 <div class="feedhead"><h2 id="feedname"></h2><button id="read" class="quiet"></button></div>
 <div id="filters" class="filters"></div>
@@ -38,9 +84,11 @@
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div role="status" id="toast"></div>
 <script src="ical.js"></script>
-<script src="alerts.js"></script>
-<script src="parse.js"></script>
-<script src="app.js"></script>
+<script src="alerts.js?v=3"></script>
+<script src="parse.js?v=3"></script>
+<script src="matching.js?v=3"></script>
+<script src="campus.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
 

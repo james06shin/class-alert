@@ -31,9 +31,9 @@
       const sent = changed ? [] : [...(old?.sent || [])];
       const window = reminder(row, now, due);
       let reason = "";
-      if (prev && !old && (isPost(row) || (row.done !== true && (due === null || due > now)))) {
+      if (prev && !old && (isPost(row) || (row.done !== true && row.required !== false && (due === null || due > now)))) {
         reason = ({board:"새 게시글",notice:"새 공지",video:"새 영상",assignment:"새 과제",quiz:"새 퀴즈"})[row.kind];
-      } else if (changed && !isPost(row) && row.done !== true) {
+      } else if (changed && !isPost(row) && row.done !== true && row.required !== false) {
         reason = row.kind==="video" ? "출석 기한 변경" : "마감 변경";
       }
       if (window && !sent.includes(window)) {

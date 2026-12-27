@@ -1,0 +1,85 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const code=n=>fs.readFileSync(__dirname+'/../'+n,'utf8');
+const ctx=vm.createContext({});vm.runInContext(code('ical.js'),ctx);vm.runInContext(code('parse.js'),ctx);
+const {row,minute,exportICS,parseICS,parseText}=ctx.Plan;
+const t=Date.parse('2026-10-13T10:00:00+09:00');
+const {check}=require('../alerts.js');
+const parse=s=>parseText(s,'','auto',t).rows;
+test('상대 날짜, 한국 시각, 연도 선택',()=>{
+ const rows=parse('[알고리즘] 실습 과제 내일 오후 7시 반\n[개론] 강의 영상 모레 09:00\n[교양] 공지 중간시험 장소\n4주차 퀴즈 2026.10.18 (일) 11:50');
+ assert.equal(rows.length,4);assert.equal(rows[0].course,'알고리즘');
+ assert.equal(minute(rows[0].due),'2026-10-14T19:30');assert.equal(minute(rows[1].attendanceDue),'2026-10-15T09:00');
+ assert.equal(rows[2].kind,'notice');assert.equal(rows[3].kind,'quiz');
+ assert.equal(minute(rows[3].due),'2026-10-18T11:50');
+});
+test('게시판 표에서 개인정보 열 제외',()=>{
+ const r=parse('12\t새 강의자료\t홍길동\t2026-10-12 09:03\t14')[0];
+ assert.equal(r.title,'새 강의자료');assert.equal(r.kind,'board');assert(!JSON.stringify(r).includes('홍길동'));
+});
+test('출석 마감과 재생 시간 분리',()=>{
+ const r=parse('7주차 개념 정리\n시작 10월 1일 오전 00:00 - 마감 10월 20일 오후 11:5937:44\n7주차1차시출석\n완료')[0];
+ assert.equal(r.kind,'video');assert.equal(r.duration,'37:44');assert.equal(minute(r.attendanceDue),'2026-10-20T23:59');assert.equal(r.done,true);
+});
+test('기한 변경과 중복 방지',()=>{
+ const a=parse('실습 과제 내일 17:00'),b=parse('실습 과제 모레 20:00');
+ let first=check(a,{},t);assert.equal(first.events.length,1);assert.equal(check(a,first.state,t).events.length,0);assert.equal(check(b,first.state,t).events[0].reason,'마감 변경');
+});
+test('캘린더 내보내기 후 재입력 시 마감 및 알림 보존, 완료·출결 제외·공지 제외',()=>{
+ const due=t+48*3600000;
+ const text=exportICS([row('실험, 보고서','과학','assignment',due),row('보충','과학','video',due,{required:false}),row('완료','과학','quiz',due,{done:true}),row('휴강','과학','notice',t)],t);
+ const s=parseICS(text);assert.equal(s.rows.length,1);assert.equal(s.rows[0].due,due);assert.equal((text.match(/BEGIN:VALARM/g)||[]).length,2);
+});
+test('종일과 UTC 시각 처리',()=>{
+ const s=parseICS('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:xyz\r\nSUMMARY:quiz\r\nDTSTART:20261014T140000Z\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nSUMMARY:paper\r\nDTSTART;VALUE=DATE:20261014\r\nEND:VEVENT\r\nEND:VCALENDAR');
+ assert.equal(minute(s.rows[0].due),'2026-10-14T23:00');assert.equal(minute(s.rows[1].due),'2026-10-14T23:59');
+});
+
+
+ctx.KuAlerts=require('../alerts.js');
+ctx.URL=URL;
+for(const name of ['matching.js','campus.js'])vm.runInContext(code(name),ctx);
+const {Match,Campus}=ctx;
+test('기본 체험 결과는 미완료 영상과 퀴즈, 과제는 캘린더에서 일치',()=>{
+ const ex=Match.example(t),result=Match.compare(parse(ex.text),parse(ex.calendar),t);
+ assert.equal(result.missing.length,2);assert.equal(result.found.length,1);
+ assert.equal(result.missing[0].duration,'37:44');assert.equal(result.skipped.length,1);
+});
+test('시간 변경은 직접 확인, 과목이 다른 같은 제목은 별도 일정',()=>{
+ const a=parse('[수학] 연습문제 내일 20:00\n[경제] 연습문제 내일 20:00');
+ const b=parse('[수학] 연습문제 내일 21:00');
+ const r=Match.compare(a,b,t);
+ assert.equal(r.missing.length,1);assert.equal(r.review.length,1);assert.equal(r.review[0].course,'수학');
+});
+test('다음 영상의 완료 상태가 앞 영상에 적용되지 않음, 출결 제외는 무알림',()=>{
+ const a=parse('첫 영상\n시작 10월 1일 오전 9:00\n마감 10월 20일 오후 11:5922:10\n다음 영상\n시작 10월 1일 오전 9:00 - 마감 10월 14일 오후 11:5930:33\n완료\n참고 영상\n시작 10월 1일 오전 9:00 - 마감 10월 14일 오전 11:5930:33\n출결 대상 아님');
+ assert.equal(a.length,3);assert(!a[0].done);assert(a[1].done);assert.equal(a[2].required,false);
+ assert.equal(check(a,{},t).events.length,1);
+ assert.equal(Match.compare(a,[],t).missing.length,1);
+});
+test('Canvas 과목 접미사, 날짜 뒤 PM, 분 단위 비교, 실제 iCal 처리',()=>{
+ const ref=parseICS('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:연습문제 [수학]\r\nDTSTART:20261014T145959Z\r\nEND:VEVENT\r\nEND:VCALENDAR').rows;
+ const a=parse('[수학] 연습문제 2026.10.14(수) 11:59PM');
+ assert.equal(Match.compare(a,ref,t).found.length,1);
+ assert.equal(Match.compare(a,parseICS(exportICS(a,t)).rows,t).found.length,1);
+});
+test('세 학교 공지의 링크, 게시판, 날짜, 고유 번호 확인',()=>{
+ const feed=JSON.parse(code('notices.json')),seen=new Set();
+ for(const school of ['ku','hy','kh']){
+   const {posts,boards}=Campus.extract(feed,school);
+   assert.ok(boards.length>=2);assert.ok(posts.length>0);
+   assert.equal(posts.length,boards.reduce((n,[,b])=>n+b.posts.length,0));
+   for(const p of posts){assert(!seen.has(p.id));seen.add(p.id);assert.ok(p.title)}
+ }
+ assert(!Campus.valid('https://info.korea.ac.kr.example.com/', 'ku'));
+ assert(!Campus.valid('javascript:void(0)','hy'));
+});
+test('기존 공지와 재수집은 무알림, 선택한 키워드만 새 알림',()=>{
+ const state={},feed=JSON.parse(code('notices.json'));
+ const {posts,boards}=Campus.extract(feed,'ku');
+ const words=['신규장학','현장실습'];
+ const run=()=>Campus.detect(state,boards,posts,words);
+ assert.equal(run().length,0);
+ boards[0][1].checked='2099-10-01T00:00:00Z';
+ posts.push({board:boards[0][0],title:'신규 장학 공지',id:'new1'},{board:boards[0][0],title:'다른 소식',id:'new2'});
+ assert.equal(run().length,1);assert.equal(run().length,0);
+});

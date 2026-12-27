@@ -37,23 +37,24 @@
       if(!date[1])guess='연도 확인';
     }else ds=day(now+['오늘','내일','모레'].indexOf(date[0])*86400000);
     const start=date.index+date[0].length;
-    const clock=s.slice(start).match(/^\s*(?:T|\(?(?:월|화|수|목|금|토|일)요일\)?)?\s*(오전|오후|AM|PM)?\s*(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})분|\s*(반))?)/i);
+    const clock=s.slice(start).match(/^\s*(?:T|\(?(?:월|화|수|목|금|토|일)요일\)?)?\s*(오전|오후|AM|PM)?\s*(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})분|\s*(반))?)(?:\s*(AM|PM))?/i);
     let h=23,min=59;
     if(clock){
       h=+clock[2];min=clock[5]?30:Number(clock[3]||clock[4]||0);
-      if(h>23||min>59||(clock[1]&&h>12))return null;
-      if(clock[1])h=h%12+(/오후|pm/i.test(clock[1])?12:0);
+      const half=clock[1]||clock[6];
+      if(h>23||min>59||(half&&h>12))return null;
+      if(half)h=h%12+(/오후|pm/i.test(half)?12:0);
     }else guess='시간 없음 · 23:59로 설정';
     if(m.length>1&&!s.includes('마감'))guess='날짜가 여러 개예요';
     return {ts:Date.parse(ds+'T00:00:00+09:00')+(60*h+min)*60000,guess,rest:(s.slice(0,date.index)+' '+s.slice(start+(clock?.[0].length||0))).trim()};
   }
   function parseText(raw,course='',override='auto',now=Date.now()){
     const result=[];let skipped=0;
-    const lines=raw.replace(/\u00a0/g,' ').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const lines=raw.replace(/\u00a0/g,' ').replace(/(시작[^\r\n]+)\r?\n\s*(?:-\s*)?(마감(?:일)?\s*[:：]?\s*\d)/g,'$1 - $2').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     let previous='';
     for(let i=0;i<lines.length;i++){
       const s=lines[i];
-      if(/^(?:시청 완료|제출 완료|완료|출석|출결 대상 아님|마감됨|미제출|닫힘|열림|[0-9]+점|과제|시작|마감|마감일|등록일시|게시판|강의자료실)$/.test(s))continue;
+      if(/^(?:시청 완료|제출 완료|미?완료|미시청|미출석|출석|출결 대상 아님|마감됨|미제출|닫힘|열림|[0-9]+점|과제|시작|마감|마감일|등록일시|게시판|강의자료실|주차학습|공지사항)$/.test(s))continue;
       const cells=s.split(/\t+/).map(x=>x.trim());
       const table=cells.length>=4&&/^(?:공지|[0-9]+)$/.test(cells[0]);
       const d=findDate(s,now);
@@ -71,15 +72,20 @@
       const autoGroup=group&&!/^(공지|과제|퀴즈|영상|주차학습|강의자료실|게시판)$/.test(group[1]);
       if(autoGroup)label=group[2];
       if(!label){skipped++;continue}
-      const following=lines.slice(i+1,i+5).join(' ');
-      const dur=week?s.match(/(\d{2}:\d{2})$/)?.[1]:null;
-      const video=week&&override==='auto'&&(dur&&/\d{2}:\d{2}\s*\d{2}:\d{2}/.test(s)||/차시|출결 대상/.test(following));
+      const tail=[];
+      for(const extra of lines.slice(i+1,i+5)){
+        if(!/^(?:\d+주차\s*\d+차시.*|(?:\d{1,2}:)?\d\d:\d\d|출결 대상 아님|출석|미출석|시청 완료|제출 완료|미시청|미?완료|미제출|응시 완료)$/.test(extra))break;
+        tail.push(extra);
+      }
+      const following=tail.join(' ');
+      const dur=week?s.match(/\d{1,2}:\d{2}\s*((?:\d{1,2}:)?\d{2}:\d{2})$/)?.[1]||tail.find(v=>/^\d+:\d+/.test(v)):null;
+      const video=week&&override==='auto'&&(dur||/차시|출결 대상/.test(following));
       const item=row(label,autoGroup?group[1]:course,video?'video':kind,d?.ts??now,{guess:d?.guess??'등록일 없음 · 현재 시각'});
       if(item.kind==='video'){
-        if(dur&&/\d{2}:\d{2}\s*\d{2}:\d{2}/.test(s))item.duration=dur;
-        item.required=!/출결 대상 아님/.test(s+' '+(week?following:''));
-        item.done=/시청\s*완료/.test(s)||(week&&/(^|\s)완료(\s|$)/.test(following));
-      }else if(!post(kind))item.done=/제출\s*완료|응시\s*완료/.test(s);
+        if(dur)item.duration=dur;
+        item.required=!/출결\s*대상\s*아님/.test(s+' '+following);
+        item.done=/(?:^|\s)(?:시청\s*)?완료(?:\s|$)/.test(s+' '+following);
+      }else if(!post(kind))item.done=/제출\s*완료|응시\s*완료/.test(s+' '+following);
       result.push(item);previous='';
     }
     return {rows:result,skipped};
@@ -101,9 +107,11 @@
         if(when.isDate)guess='종일 일정 · 23:59로 설정';
       }else ts=when.toJSDate().getTime();
       if(val('rrule'))guess='반복 일정 · 첫 회만 추가';
-      const group=title.match(/^(.*?)\s*\[([^\]]+)\]$/);
-      const klass=course||group?.[2]||'내 캘린더';
-      const x=row(group?.[1]||title,klass,override==='auto'?classify(title):override,ts,{guess});
+      const group=title.match(/^(.+?)\s*\[([^\]]+)\]$/);
+      const prefix=title.match(/^\[([^\]]+)\]\s*(.+)$/);
+      const klass=course||group?.[2]||prefix?.[1]||'내 캘린더';
+      const name=group?.[1]||prefix?.[2]||title;
+      const x=row(name,klass,override==='auto'?classify(name):override,ts,{guess,calendar:true});
       if(val('uid'))x.id=digest(String(val('uid'))+'|'+(val('recurrence-id')||''));
       rows.push(x);
     }

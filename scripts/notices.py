@@ -16,6 +16,7 @@ BOARDS = {
     "ku-grant": ("ku", "장학", "https://www.korea.ac.kr/ko/568/subview.do"),
     "ku-cs": ("ku", "정보대학 학부", "https://info.korea.ac.kr/info/board/notice_under.do"),
     "ku-cs-grant": ("ku", "정보대학 장학", "https://info.korea.ac.kr/info/board/scholarship_under.do"),
+    "hy-grant": ("hy", "서울 장학", "https://sc.hanyang.ac.kr/-12"),
     "hy-cs": ("hy", "컴퓨터소프트웨어학부", "https://software.hanyang.ac.kr/-06-1"),
     "kh-study": ("kh", "학사", "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200317"),
     "kh-grant": ("kh", "장학", "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200318"),
