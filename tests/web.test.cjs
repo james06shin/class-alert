@@ -143,3 +143,36 @@ test('허용된 자료 형식과 날짜만 가져오기',()=>{
  assert.throws(()=>KuLink.parse(packet([{kind:'notice',title:'공지',time:null}])));
  assert.throws(()=>KuLink.parse(packet([{kind:'constructor',title:'다른 형식',time:t}])));
 });
+function importKu(data,items,more={},at=t){
+ const p=packet(items,at);
+ Object.assign(p.courses[0],more);
+ const {courses}=KuLink.parse(p);
+ KuLink.merge(data,courses[0].items,at,courses);
+ const result=check(data.items.filter(x=>!x.kuNonVideo),data.memory,t);
+ data.memory=result.state;
+ return result.events;
+}
+test('조회에 성공한 빈 게시판은 첫 새 글부터 알림, 접근하지 못한 게시판은 이전 글 무알림',()=>{
+ const data=kuData(),post={kind:'board',title:'실습 안내',time:t-1000};
+ importKu(data,[],{covered:['board']});
+ assert.deepEqual(importKu(data,[post],{},t+1).map(e=>e.reason),['새 게시글']);
+ const skipped=kuData();
+ importKu(skipped,[],{covered:['notice'],issues:['자료실 확인 불가']});
+ assert.equal(importKu(skipped,[post],{},t+1).length,0);
+});
+test('재조회에서 명확히 구분된 실시간 수업만 숨기고 정상 영상과 다른 과목 기록은 유지',()=>{
+ const data=kuData(),base={kind:'video',title:'수업',done:false,time:null};
+ importKu(data,[{...base,id:'1'},{...base,id:'2',duration:'31:00'},{...base,id:'3'}]);
+ data.items.push({...data.items[0],courseId:'ku/999'});
+ importKu(data,[],{covered:['video'],nonVideos:['1','2','not-an-id']},t+1);
+ assert.deepEqual(data.items.map(x=>!!x.kuNonVideo),[true,false,false,false]);
+});
+test('누락된 영상 마감을 채울 때 가짜 변경 알림 방지, 다음 조회에 기한이 누락돼도 기존 시각 유지',()=>{
+ const data=kuData(),video={kind:'video',title:'영어 강의',id:'11',done:false,time:null};
+ const due=t+30*3600000;
+ importKu(data,[video]);
+ assert.equal(importKu(data,[{...video,time:due}],{},t+1).length,0);
+ assert.equal(importKu(data,[video],{},t+2).length,0);
+ assert.equal(data.items[0].attendanceDue,due);
+ assert.deepEqual(importKu(data,[{...video,time:due+3600000}],{},t+3).map(e=>e.reason),['출석 기한 변경']);
+});

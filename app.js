@@ -56,8 +56,9 @@ const ku=KuLink.install({$,esc,icon,button,dialog,modal,get:()=>data,commit:({ad
   const n=update();
   toast('추가 '+added+'건 · 변경 '+changed+'건 · 알림 '+n+'건'+(older?' · 이전 기록 '+older+'건 제외':''));
 }});
+const visibleItems=()=>data.items.filter(x=>!x.kuNonVideo);
 function update(silent=false){
- const result=check(data.items,data.memory);
+ const result=check(visibleItems(),data.memory);
  data.memory=result.state;
  const events=result.events.map(e=>({...e,row:{...e.row},read:false,n:crypto.randomUUID?.()||String(Math.random())}));
  data.events=[...events,...data.events].slice(0,300);
@@ -87,7 +88,7 @@ function entry(x,e){
   </article>`;
 }
 function render(){
- const all=data.items,events=data.events,unread=events.filter(e=>!e.read).length;
+ const all=visibleItems(),events=data.events,unread=events.filter(e=>!e.read).length;
  $('campus').hidden=$('campusBanner').hidden=view!=='campus';
  $('personal').hidden=$('calendarBanner').hidden=view==='campus';
  $('unread').textContent=unread||'';
@@ -199,7 +200,7 @@ async function compareNow(){
    if(!modal.open||!$('compareSource'))return;
  }else if(ref==='text'){
    const other=parseText(calendar);refs=other.rows;refSkipped=other.skipped;
- }else refs=data.items.filter(x=>ref==='local'||x.calendar);
+ }else refs=visibleItems().filter(x=>ref==='local'||x.calendar);
  if(ref!=='local'&&!refs.some(x=>Number.isFinite(dueOf(x))))throw Error('비교할 일정이 없어요. 캘린더 날짜를 확인하거나 내 일정 전체와 비교를 선택하세요.');
  const result=Match.compare(parsed.rows,refs);
  comparison={result,text,course,ref,calendar,demo,skipped:parsed.skipped+refSkipped,options:[...result.missing,...result.review].map(x=>demo?{...x,sample:true}:x)};
@@ -347,7 +348,7 @@ document.addEventListener('click',async ev=>{
   if(act==='edit'){edit([data.items[+i]],+i);return}
   if(act==='delete'){removeAt(original);modal.close();persist();render();toast('일정을 삭제했어요.');return}
   if(act==='export'){
-    const calendar=Plan.exportICS(data.items,now());
+    const calendar=Plan.exportICS(visibleItems(),now());
     const url=URL.createObjectURL(new Blob([calendar],{type:'text/calendar;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='수업 알림-'+day()+'.ics';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),30000);toast('캘린더 앱에 가져온 뒤 알림 설정을 확인해 주세요.');return;

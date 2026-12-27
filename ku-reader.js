@@ -22,19 +22,22 @@ async function readKoreaCourses(){
   let child=null,timer;
   panel.addEventListener('close',()=>{abort.abort();clearTimeout(timer);panel.remove()});
   control('닫기',()=>panel.close()).style.float='right';
-  make('div','고려대 · 수업 알림','color:#971838;font-weight:700;font-size:13px');
+  make('div','고려대 · 수업 알림 v2','color:#971838;font-weight:700;font-size:13px');
   const heading=make('h2','수강 과목을 확인하고 있어요','margin:8px 0;font-size:21px;line-height:1.4');
   const note=make('div','과제와 공지, 영상 출석 마감, 강의자료실 첫 페이지를 확인해요. 영상과 게시글은 열지 않아요.','color:#585c69;font-size:14px');
   const details=make('div','','max-height:27vh;overflow:auto;margin:14px 0');
-  const stage=make('div');
+  const stage=make('div','','overflow:hidden');
   document.body.append(panel);panel.showModal();
-  const bundle={type:'ku-reader-1',at:Date.now(),courses:[]};
+  const bundle={type:'ku-reader-1',reader:2,at:Date.now(),courses:[]};
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const date=s=>typeof s==='string'&&Number.isFinite(Date.parse(s))?Date.parse(s):null;
   const label=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,180);
   const kst=t=>new Date(t+32400000);
   function clock(s,reference){
-    const m=String(s).match(/(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일(?:\s*\(.\))?\s*(오전|오후)?\s*(\d{1,2}):(\d\d)/);
+    const eng=String(s).match(/([a-z]{3,})\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?\s+(?:at\s+)?(\d{1,2}):(\d\d)\s*(AM|PM)/i);
+    const month=eng&&'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(eng[1].slice(0,3).toLowerCase())+1;
+    const m=month?[null,eng[3],month,eng[2],eng[6].toUpperCase()==='PM'?'오후':'오전',eng[4],eng[5]]:
+      String(s).match(/(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일(?:\s*\(.\))?\s*(오전|오후)?\s*(\d{1,2}):(\d\d)/);
     if(!m)return null;
     const hh=m[4]?Number(m[5])%12+(m[4]==='오후'?12:0):Number(m[5]);
     if(hh>23||+m[6]>59)return null;
@@ -44,52 +47,75 @@ async function readKoreaCourses(){
       .filter(t=>kst(t).getUTCMonth()===+m[2]-1&&kst(t).getUTCDate()===+m[3])
       .sort((a,b)=>Math.abs(a-reference)-Math.abs(b-reference))[0]??null;
   }
+  const problem=reason=>Object.assign(Error(),{reason});
   async function list(path){
     const c=new AbortController(),stop=()=>c.abort(),timeout=setTimeout(stop,15000);
     abort.signal.addEventListener('abort',stop,{once:true});
     try{
       const res=await fetch('/api/v1/'+path,{mode:'same-origin',credentials:'same-origin',redirect:'error',signal:c.signal,headers:{Accept:'application/json'}});
-      if(!res.ok)throw Error();
+      if(!res.ok)throw problem(res.status===401?'로그인 필요':res.status===403?'접근 권한 없음':res.status===429?'요청이 많아요. 잠시 후 재시도':'응답 오류 '+res.status);
       const arr=await res.json();
-      if(!Array.isArray(arr))throw Error();
+      if(!Array.isArray(arr))throw problem('목록 형식 미지원');
       return arr;
     }finally{clearTimeout(timeout);abort.signal.removeEventListener('abort',stop)}
   }
-  function videos(doc,ref){
-    const items=[];
+  function videos(doc,ref,entry){
+    const items=[],other=[];
+    let missing=0;
     for(const row of doc.querySelectorAll('.xnmb-module_item-wrapper')){
       const period=row.querySelector('.xnlal-attendance-list-item-meta_data-lecture_periods');
       const title=row.querySelector('.xnmb-module_item-left-title');
-      if(!period||!title)continue;
-      const end=period.innerText.replace(/\u00a0/g,' ').match(/(?:출석\s*)?마감\s*[:：]?\s*([^종]+)/)?.[1];
+      const id=title?.getAttribute('href')?.match(/\/modules\/items\/(\d+)/)?.[1];
+      if(row.querySelector('.xnmb-module_item-icon.video_conference,.xnmb-module_item-icon.offline_attendance')){
+        other.push(id);continue;
+      }
+      if(!period||!title?.innerText.trim()){
+        if(row.querySelector('.xnmb-module_item-icon.mp4'))missing++;
+        continue;
+      }
+      const end=period.querySelector('.xnlal-attendance-list-item-meta_data-lecture_periods-due_at')?.innerText||
+        period.innerText.replace(/\u00a0/g,' ').split(/(?:출석\s*)?마감|Due\s*Date/i)[1];
       const time=clock(end,ref);
       const duration=Array.from(period.querySelectorAll('span')).map(el=>el.innerText.trim()).find(s=>/^(?:\d{1,2}:)?\d{1,2}:\d{2}$/.test(s));
-      const required=!row.querySelector('.xnmb-module_item-meta_data-not_attendance')&&!/출결\s*대상\s*아님/.test(row.innerText);
+      const required=!row.querySelector('.xnmb-module_item-meta_data-not_attendance')&&!/출결\s*대상\s*아님|not (?:subject to|for) attendance/i.test(row.innerText);
       const done=!!row.querySelector('.xnmb-module_item-completed.completed,.xnmb-module_item-meta_data-attendance_status.attendance');
-      const id=title.getAttribute('href')?.match(/\/modules\/items\/(\d+)/)?.[1];
       items.push({kind:'video',id:id||'',title:label(title.innerText),time,done,required,duration});
+    }
+    if(missing)entry.issues.push('영상 '+missing+'건 정보 미확인');
+    if(other.length){
+      entry.nonVideos=other.filter(Boolean);
+      entry.notes.push('실시간·오프라인 출석 '+other.length+'건 제외');
     }
     return items;
   }
   function materials(table){
     const headers=Array.from(table.querySelectorAll('thead th'),e=>e.innerText.trim());
-    const title=headers.indexOf('제목'),posted=headers.findIndex(t=>/등록일|작성일/.test(t));
-    if(title<0||posted<0)throw Error();
+    const title=headers.findIndex(t=>/^(제목|Title)$/i.test(t)),posted=headers.findIndex(t=>/등록일|작성일|Created Date|Posted Date/i.test(t));
     const items=[];
+    const pattern=/^(\d{4})[.-](\d{1,2})[.-](\d{1,2})(?:\s+(\d\d:\d\d))?$/;
+    let missed=0;
     for(const row of table.querySelectorAll('tbody tr')){
-      const cells=row.querySelectorAll('td');
-      if(!cells[title]||!cells[posted])continue;
-      const v=cells[posted].innerText.trim().match(/(\d{4})[.-](\d{2})[.-](\d{2})(?:\s+(\d\d:\d\d))?/);
-      if(!v)continue;
-      items.push({kind:'board',title:label(cells[title].innerText),time:date(v[1]+'-'+v[2]+'-'+v[3]+'T'+(v[4]||'00:00')+':00+09:00')});
+      const cells=row.cells;
+      let name=cells[title]?.innerText,stamp=cells[posted]?.innerText;
+      if(cells.length===1){
+        // The compact layout puts a title block and a separate metadata block in one cell.
+        name=cells[0].querySelector(':scope > div:first-child > span')?.innerText;
+        stamp=Array.from(cells[0].querySelectorAll(':scope > div:nth-child(2) span'),s=>s.innerText.trim()).find(s=>pattern.test(s));
+      }
+      const v=stamp?.trim().match(pattern);
+      const time=v&&date(v[1]+'-'+v[2].padStart(2,'0')+'-'+v[3].padStart(2,'0')+'T'+(v[4]||'00:00')+':00+09:00');
+      if(!time||!label(name)){missed++;continue}
+      items.push({kind:'board',title:label(name),time});
     }
-    return items;
+    return {items,missed};
   }
-  async function learning(course,tool,ref){
-    const frame=make('iframe','','display:block;border:1px solid #e5e6eb;width:100%;height:135px;border-radius:8px',stage);
+  async function learning(course,tool,entry,ref){
+    const scale=Math.min(1,stage.clientWidth/1280);
+    stage.style.height='150px';
+    const frame=make('iframe','','display:block;border:0;width:1280px;max-width:none;height:420px;transform-origin:top left;transform:scale('+scale+')',stage);
     frame.title=tool===1?'주차학습 목록':'강의자료실 목록';
     frame.src='/courses/'+course+'/external_tools/'+tool;
-    let clicked=false,stable=0,last=-1;
+    let clicked=false,stable=0,last=-1,reason='도구 화면을 열지 못함';
     const until=Date.now()+16000;
     try{
       while(Date.now()<until&&!abort.signal.aborted){
@@ -97,33 +123,40 @@ async function readKoreaCourses(){
         const outer=frame.contentDocument;
         const doc=outer?.querySelector('iframe#tool_content')?.contentDocument;
         if(!doc?.body)continue;
+        const body=doc.body.innerText;
         if(tool===1){
+          reason='주차 목록 로딩 시간 초과';
           const n=doc.querySelectorAll('.xnmb-module_item-wrapper').length;
-          if(n&&n===last)stable++;else stable=0;
+          const empty=!n&&doc.querySelector('.xnmb-module-wrapper')&&/모두\s*접기|collapse all/i.test(body)&&!doc.querySelector('[aria-busy=true]');
+          if((n||empty)&&n===last)stable++;else stable=0;
           last=n;
-          if(stable>=2){
-            const rows=videos(doc,ref);
-            if(doc.querySelectorAll('.xnmb-module_item-icon.mp4').length>rows.length)throw Error();
-            return rows;
-          }
-          if(/학습(요소| 콘텐츠)가 없습니다/.test(doc.body.innerText))return [];
+          if(stable>=(n?3:7))return videos(doc,ref,entry);
+          if(/학습\s*(요소|콘텐츠)[이가] 없습니다|no learning (?:items|content)/i.test(body))return [];
         }else if(!clicked){
-          const link=Array.from(doc.querySelectorAll('li span,li a')).find(el=>el.innerText?.replace(/\s/g,'')==='강의자료실');
-          if(link){clicked=true;link.click()}
-          else if(doc.querySelector('li')&&doc.body.innerText.includes('전체 게시판')){
+          reason='게시판 메뉴 로딩 시간 초과';
+          const link=Array.from(doc.querySelectorAll('li span,li a')).find(el=>/^(강의자료실|coursematerials|lecturematerials)$/i.test(el.innerText?.replace(/\s/g,'')));
+          if(link){clicked=true;link.click();stable=0}
+          else if(/생성된 게시판이 없습니다|no boards (?:have been created|available)/i.test(body))return null;
+          else if(doc.querySelector('li')&&/전체 게시판|All Boards/i.test(body)){
             if(++stable>3)return null;
           }
         }else{
-          const table=Array.from(doc.querySelectorAll('table')).find(t=>t.querySelector('thead')?.innerText.includes('제목'));
-          if(table?.querySelector('tbody tr')){
-            const rows=materials(table);
-            if(rows.length)return rows;
+          reason='글 목록 로딩 시간 초과';
+          if(/^(?:(?:등록된 )?게시(?:글|물)이 없습니다|There are no posts|No posts found)\.?$/im.test(body))return [];
+          for(const table of doc.querySelectorAll('table')){
+            if(!table.querySelector('tbody tr'))continue;
+            const {items,missed}=materials(table);
+            if(items.length){
+              if(missed)entry.issues.push('자료실 '+missed+'행 형식 미확인');
+              return items;
+            }
+            if(missed)reason='글 제목·등록일 형식 미지원';
           }
           if(/게시(글|물)이 없습니다/.test(doc.body.innerText))return [];
         }
       }
-      throw Error();
-    }finally{frame.remove()}
+      throw problem(reason);
+    }finally{frame.remove();stage.style.height=''}
   }
   function openReview(){
     const warning=()=>{note.textContent='창 연결이 안 되면 파일을 저장한 후 수업 알림의 고대 LMS 메뉴에서 불러오세요.'};
@@ -149,37 +182,51 @@ async function readKoreaCourses(){
     }
     for(const [index,c] of courses.entries()){
       if(abort.signal.aborted)return;
-      const entry={id:String(c.id),course:label(c.name),items:[],issues:[]};
+      const entry={id:String(c.id),course:label(c.name),items:[],issues:[],notes:[],covered:[]};
       bundle.courses.push(entry);
       const line=make('div',entry.course,'padding:8px 0;border-top:1px solid #eee;font-weight:600;font-size:13px',details);
       details.scrollTop=details.scrollHeight;
-      async function read(name,fn){
+      async function read(name,kinds,fn){
         if(abort.signal.aborted)return;
         heading.textContent=(index+1)+' / '+courses.length+' 과목 · '+name+' 확인 중';
         try{
           const rows=await fn();
-          if(rows===null){entry.issues.push(name+' 없음');return}
+          if(rows===null){entry.notes.push(name+' 없음');return}
+          entry.covered.push(...kinds);
+          if(!rows.length&&name==='주차학습')entry.notes.push('영상 0건');
+          if(!rows.length&&name==='강의자료실')entry.notes.push('자료실 글 0건');
           if(rows.length>=100)entry.issues.push(name+' 최대 100건');
-          if(rows.some(r=>!r.title||(!r.time&&r.kind==='video'&&r.required)))entry.issues.push(name+' 일부 정보 미확인');
+          const unknown=rows.filter(r=>!r.time&&r.kind==='video'&&r.required).length;
+          if(unknown)entry.issues.push('영상 마감 '+unknown+'건 미확인');
+          if(rows.some(r=>!r.title))entry.issues.push(name+' 제목 일부 미확인');
           entry.items.push(...rows.filter(r=>r.title));
-        }catch{entry.issues.push(name+' 확인 실패')}
+        }catch(e){entry.issues.push(name+' · '+(e.reason||(e.name==='AbortError'?'응답 시간 초과':'응답을 읽지 못함')))}
       }
-      await read('과제',async()=>(await list('courses/'+c.id+'/assignments?include[]=submission&per_page=100')).map(x=>({
+      await read('과제',['assignment','quiz'],async()=>(await list('courses/'+c.id+'/assignments?include[]=submission&per_page=100')).map(x=>({
         kind:x.quiz_id?'quiz':'assignment',id:String(x.id),title:label(x.name),time:date(x.due_at),
         done:x.submission?!!(x.submission.excused||(!x.submission.missing&&(x.submission.submitted_at||['submitted','graded','pending_review'].includes(x.submission.workflow_state)))):null
       })));
       const end=new Date().toISOString(),start=new Date(Date.now()-30*86400000).toISOString();
-      await read('공지',async()=>(await list('announcements?context_codes[]=course_'+c.id+'&start_date='+start+'&end_date='+end+'&per_page=100')).map(x=>({
+      await read('공지',['notice'],async()=>(await list('announcements?context_codes[]=course_'+c.id+'&start_date='+start+'&end_date='+end+'&per_page=100')).map(x=>({
         kind:'notice',id:String(x.id),title:label(x.title),time:date(x.posted_at||x.created_at)
       })).filter(x=>x.time));
       const ref=date(c.term?.start_at)||date(c.start_at);
-      await read('주차학습',()=>learning(c.id,1,ref?ref+60*86400000:Date.now()));
-      await read('강의자료실',()=>learning(c.id,5));
-      make('div',entry.items.length+'건'+(entry.issues.length?' · '+entry.issues.join(' · '):''),'color:'+(entry.issues.length?'#9a4120':'#177355')+';font-weight:400',line);
+      await read('주차학습',['video'],()=>learning(c.id,1,entry,ref?ref+60*86400000:Date.now()));
+      await read('강의자료실',['board'],()=>learning(c.id,5,entry));
+      const summary=['과제·퀴즈','공지','영상','자료실'].map((name,i)=>{
+        const kinds=[['assignment','quiz'],['notice'],['video'],['board']][i];
+        const n=entry.items.filter(r=>kinds.includes(r.kind)).length;
+        return n?name+' '+n:null;
+      }).filter(Boolean);
+      make('div',[entry.items.length+'건',...summary].join(' · '),'color:#177355;font-weight:400',line);
+      if(entry.notes.length)make('div',entry.notes.join(' · '),'color:#686a77;font-weight:400',line);
+      if(entry.issues.length)make('div',entry.issues.join(' · '),'color:#9a4120;font-weight:500',line);
     }
     if(abort.signal.aborted)return;
     const total=bundle.courses.reduce((n,c)=>n+c.items.length,0);
     heading.textContent=courses.length+'과목에서 '+total+'건 확인';
+    const warnings=bundle.courses.filter(c=>c.issues.length).length;
+    if(warnings)make('div',warnings+'과목에 확인할 항목이 있어요. 위 목록을 확인하세요.','color:#9a4120;font-size:13px;margin-bottom:8px');
     note.textContent='과제·퀴즈, 최근 30일 공지, 영상, 강의자료실 첫 페이지 기준이에요. 과목명, 항목 번호와 제목·시각·상태를 수업 알림 탭으로 보낼 수 있어요. 서버에는 저장하지 않아요.';
     if(!total)return;
     window.addEventListener('message',e=>{
