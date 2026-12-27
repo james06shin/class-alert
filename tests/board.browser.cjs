@@ -15,7 +15,7 @@ function table(){
     articles.map((title,i)=>'<template id="post'+i+'"><div><span>'+title+'</span><span>PRIVATE_AUTHOR</span></div>'+
       (i?'<div><div>첨부파일</div><div><div><span>슬라이드.pdf</span><i></i></div><div><span>연습.zip</span></div></div></div>':'')+
       '<div class="k-editor-content"><div class="ProseMirror" contenteditable="false">'+
-      (i?'<p><br></p>':'<p>내일 <b>오전</b> 수업</p><p>새 강의실은 302호입니다. &lt;b&gt;확인&lt;/b&gt;</p>')+
+      (i?'<p><br></p>':'<p>내일 <b>오전</b> 10시 수업은 새 강의실인 302호로 변경합니다. &lt;b&gt;확인&lt;/b&gt;</p><p>과제 제출은 모레 오후 6시까지입니다.</p>')+
       '</div></div><div class="ProseMirror" contenteditable="true">PRIVATE_COMMENT</div><div>목록으로 돌아가기</div></template>').join('');
 }
 (async()=>{
@@ -63,6 +63,12 @@ function table(){
     const text=await page.locator('.kuText').innerText();
     assert(text.includes('302호')&&text.includes('<b>확인</b>'));
     assert.equal(await page.locator('.kuText b').count(),0);
+    assert.deepEqual(await page.locator('.insight strong').allTextContents(),['강의실 변경','과제 마감']);
+    await act('briefEdit');
+    assert.equal(await page.locator('.briefReview input[type=date]').inputValue(),'2026-06-02');
+    assert.equal(await page.locator('.briefReview input[type=time]').inputValue(),'10:00');
+    await act('briefSave');await page.locator('.briefSuccess').waitFor();
+    await act('briefOriginal');
     assert(!/PRIVATE_/.test(await page.locator('#modal').innerText()));
     await act('close');await open(0);
     assert.equal(await page.locator('.kuText').innerText(),text);
@@ -75,8 +81,12 @@ function table(){
     await page.reload();await page.locator('[data-view="tasks"]').click();
     await open(0);assert.equal(await page.locator('.kuText').innerText(),text);
     assert.equal(await page.locator('[data-act=kuRead]').count(),0);
+    await act('briefEdit');await act('briefSave');
+    assert.match(await page.locator('.briefSuccess').innerText(),/이미 등록/);
+    await act('briefTasks');
+    assert.equal(await page.locator('.entry.event').count(),1);
     assert.deepEqual(views,['/view/0','/view/1']);
     assert.deepEqual(bad,[]);
-    console.log('PASS: opt-in reading, text and files, safe display, local cache and reload');
+    console.log('PASS: opt-in reading, safe text, files, local cache, summary, event review and deduplication');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

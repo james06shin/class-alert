@@ -133,7 +133,7 @@
       for(const hours of [24,3])if(due-now>hours*3600000){
         const alarm=new I.Component('valarm');
         alarm.addPropertyWithValue('action','DISPLAY');
-        alarm.addPropertyWithValue('description',name+' · 마감 '+hours+'시간 전');
+        alarm.addPropertyWithValue('description',name+(x.kind==='event'?' · 일정 ':' · 마감 ')+hours+'시간 전');
         alarm.addPropertyWithValue('trigger',I.Duration.fromString('-PT'+hours+'H'));
         ev.addSubcomponent(alarm);
       }

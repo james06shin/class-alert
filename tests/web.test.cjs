@@ -5,6 +5,45 @@ const {row,minute,exportICS,parseICS,parseText}=ctx.Plan;
 const t=Date.parse('2026-10-13T10:00:00+09:00');
 const {check}=require('../alerts.js');
 const parse=s=>parseText(s,'','auto',t).rows;
+vm.runInContext(code('brief.js'),ctx);
+const summarize=(text,title='',posted=t)=>ctx.Brief.analyze({text,title,posted});
+test('공지에서 휴강과 온라인 보강, 연장된 기한을 각각 추출',()=>{
+ const r=summarize('개인 사정으로 10월 15일 수업은 휴강합니다. 보강은 온라인 영상으로 대체하며, 기존 과제 제출 기한은 10월 20일 오후 11시 59분까지로 연장합니다.');
+ assert.equal(r.length,3);
+ assert.equal(r[0].label,'휴강');assert.equal(r[0].day,'2026-10-15');assert.equal(r[0].time,'');
+ assert.equal(r[1].label,'보강');assert.equal(r[1].detail,'온라인 영상');assert.equal(r[1].day,'');
+ assert.equal(r[2].label,'과제 기한 연장');assert.equal(r[2].day,'2026-10-20');assert.equal(r[2].time,'23:59');assert.match(r[2].evidence,/과제 제출/);
+});
+test('게시일 기준 날짜, 연말 경계, 자정, 시험 장소와 영상 마감',()=>{
+ const r=summarize('내일 오전 10시 강의실을 과학관 302호로 변경합니다.\n다음 주 금요일 오후 2시 반에 기말고사를 봅니다.\n출석 인정 기한은 모레 24:00까지입니다.');
+ assert.equal(r[0].day,'2026-10-14');assert.equal(r[0].detail,'과학관 302호');
+ assert.equal(r[1].day,'2026-10-23');assert.equal(r[1].label,'기말고사');assert.equal(r[1].time,'14:30');
+ assert.equal(r[2].kind,'video');assert.equal(r[2].day,'2026-10-16');assert.equal(r[2].time,'00:00');
+ const [next]=summarize('마감은 1/3 오후 6시입니다.','개인 과제 안내',Date.parse('2026-12-28'));
+ assert.equal(next.day,'2027-01-03');assert.match(next.note,/연도/);
+});
+test('변경 전후 구분, 부정문과 기한 불명확한 공지에 대한 처리',()=>{
+ const [change]=summarize('과제 기한을 2026.10.14 14:00에서 2026.10.18 16:30으로 변경합니다.');
+ assert.equal(change.day,'2026-10-18');assert.equal(change.time,'16:30');
+ assert.equal(summarize('휴강하지 않습니다. 휴강 아님. 과제 제출 기한 연장은 없습니다. 보강은 취소합니다. 수업은 정상 진행합니다.').length,0);
+ const [multiple]=summarize('과제 제출일은 10/14 또는 10/18 중 하나입니다.');
+ assert.equal(multiple.day,'');assert.match(multiple.note,/여러/);
+ const [invalid]=summarize('과제 기한: 2026-02-30 26:99');
+ assert.equal(invalid.day,'');assert.equal(invalid.time,'');
+ assert.equal(summarize('자료를 첨부합니다.').length,0);
+});
+test('여러 줄의 시험 시간과 장소를 묶고 모호한 시각은 임의 지정하지 않음',()=>{
+ const r=summarize('기말고사 일정\n일시: 11월 30일(월) 10:30-11:45\n장소: 공학관 303호');
+ assert.equal(r.length,1);assert.equal(r[0].day,'2026-11-30');assert.equal(r[0].time,'10:30');assert.equal(r[0].detail,'공학관 303호');
+ assert.equal(summarize('내일 3시 보강입니다.')[0].time,'');
+ assert.equal(summarize('휴강')[0].label,'휴강');
+});
+test('수업 일정은 과제 마감과 구분해서 알림 및 캘린더에 표시',()=>{
+ const x=row('보강','자료구조','event',t+25*3600000);
+ const r=check([x],{},t);assert.equal(r.events[0].reason,'새 수업 일정');
+ assert.match(check([x],r.state,t+3600000).events[0].reason,/수업 일정 24시간/);
+ assert.match(exportICS([x],t),/일정 3시간 전/);
+});
 test('상대 날짜, 한국 시각, 연도 선택',()=>{
  const rows=parse('[알고리즘] 실습 과제 내일 오후 7시 반\n[개론] 강의 영상 모레 09:00\n[교양] 공지 중간시험 장소\n4주차 퀴즈 2026.10.18 (일) 11:50');
  assert.equal(rows.length,4);assert.equal(rows[0].course,'알고리즘');

@@ -18,10 +18,12 @@ const icons={
   copy:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16c-1 0-2-1-2-2V4c0-1 1-2 2-2h10c1 0 2 1 2 2"/>',
   chat:'<path d="M21 14a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-2-3V7a4 4 0 0 1 4-4h11a4 4 0 0 1 4 4zm-14-4h.1m4.4 0h.1m4.4 0h.1"/>'
 };
+icons.event=icons.clock;
 const icon=k=>`<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">${icons[k]}</svg></i>`;
 document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const {day,minute,fromInput,post,row,parseText,parseICS}=Plan;
-const key='eoheung.web.v2', modal=$('modal'),categories={all:'전체',assignment:'과제',quiz:'퀴즈',video:'주차학습',board:'게시판',notice:'공지'};
+const key='eoheung.web.v2', modal=$('modal'),categories={all:'전체',...types};
+const timeLabel=k=>post(k)?'게시 시각':k==='event'?'수업 일시':k==='video'?'출석 인정 마감':'마감 시각';
 const now=()=>Date.now(),hr=3600000,stamp=x=>x.posted??dueOf(x);
 let view='campus',filter='all',limit=25,showOld=false,timer,drafts=[],original=null;
 const blank=()=>({items:[],memory:{},events:[],notify:false});
@@ -38,7 +40,7 @@ const status=x=>{
  if(post(x.kind))return x.kind==='notice'?'공지':'게시글';
  if(x.required===false)return '출결 제외';
  if(dueOf(x)==null)return '기한 미정';
- if(late(x))return '마감 지남';
+ if(late(x))return x.kind==='event'?'지난 일정':'마감 지남';
  let n=remaining(x);
  return n<60?Math.max(1,n)+'분 남음':n<2880?Math.floor(n/60)+'시간 남음':Math.floor(n/1440)+'일 남음';
 };
@@ -51,7 +53,11 @@ function receive(rows){
  persist();render();
 }
 const campus=Campus.install({$,esc,icon,get:()=>data,persist,toast,receive});
-const ku=KuLink.install({$,esc,icon,button,dialog,modal,get:()=>data,persist,render,commit:({added,changed,older})=>{
+const brief=Brief.install({$,button,dialog,esc,modal,get:()=>data,
+  save:x=>{data.items.push(x);update(!!x.sample)},
+  showTasks:()=>{modal.close();view='tasks';filter='all';limit=25;showOld=true;render()}
+});
+const ku=KuLink.install({$,esc,icon,button,dialog,modal,brief,get:()=>data,persist,render,commit:({added,changed,older})=>{
   modal.close();view='tasks';filter='all';limit=25;showOld=false;
   const n=update();
   toast('추가 '+added+'건 · 변경 '+changed+'건 · 알림 '+n+'건'+(older?' · 이전 기록 '+older+'건 제외':''));
@@ -85,7 +91,7 @@ function entry(x,e){
     <span class="badge">${icon(x.kind)}</span><span class="content">
     <span class="label"><span class="type">${esc(x.course)} · ${categories[x.kind]}${x.sample?' · 예시':''}</span><span class="pill ${cls}">${esc(e?e.reason:status(x))}</span></span>
     <span class="rowtitle">${esc(x.title)}</span><span class="meta">${esc(e?formatTime(e.at)+' 알림 · ':'')}${esc(e?.previousDue&&e.previousDue!==dueOf(x)?'이전 기한 '+formatTime(e.previousDue)+' · ':'')}${esc(desc)}</span></span></button>
-    ${!ispost&&!e?`<div class="bottom">${button('finish',done?'완료 취소':(x.kind==='video'?'시청 완료':x.kind==='quiz'?'응시 완료':'제출 완료'),'check','action',`data-i="${idx(x)}"`)}</div>`:''}
+    ${!ispost&&!e?`<div class="bottom">${button('finish',done?'완료 취소':(x.kind==='video'?'시청 완료':x.kind==='quiz'?'응시 완료':x.kind==='event'?'확인 완료':'제출 완료'),'check','action',`data-i="${idx(x)}"`)}</div>`:''}
   </article>`;
 }
 function render(){
@@ -105,12 +111,12 @@ function render(){
    const d=day(time);
    const short='일월화수목금토'[new Date(d).getUTCDay()];
    const due=active.filter(x=>dueOf(x)!=null&&day(dueOf(x))===d).length;
-   return `<span class="datecell ${i?'':'today'} ${due?'hasdue':''}" title="${formatTime(time).split(' ').slice(0,2).join(' ')} 마감 ${due}건"><small>${short}</small><strong>${+d.slice(-2)}</strong></span>`;
+   return `<span class="datecell ${i?'':'today'} ${due?'hasdue':''}" title="${formatTime(time).split(' ').slice(0,2).join(' ')} 일정 ${due}건"><small>${short}</small><strong>${+d.slice(-2)}</strong></span>`;
  }).join('');
  const sample=all.filter(x=>x.sample).length;
  $('mode').textContent=sample===all.length&&sample?'예시 체험':'주간 일정';
  $('stamp').textContent=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Seoul'}).format(now());
- $('title').innerHTML=empty&&!inbox?'놓치기 쉬운 <em>수업 소식</em>':`하루 내 마감 <em>${near.length}건</em>, 안 읽은 알림 <em>${unread}건</em>`;
+ $('title').innerHTML=empty&&!inbox?'놓치기 쉬운 <em>수업 소식</em>':`하루 내 일정 <em>${near.length}건</em>, 안 읽은 알림 <em>${unread}건</em>`;
  $('summary').textContent=empty?'과제부터 출석 영상, 강의자료실 새 글까지 한곳에서 챙겨요.':`남은 일정 ${active.length}개 · 게시글과 공지 ${posts.length}개 · 완료 ${all.filter(x=>x.done).length}개`;
  $('feedname').textContent=inbox?'알림함':empty?'수업 일정 가져오기':'내 일정';
  $('read').style.display=inbox?'inline-flex':'none';$('read').disabled=!unread;$('read').innerHTML=icon('double')+'모두 읽음';
@@ -132,9 +138,10 @@ function render(){
  $('context').innerHTML=`<div class="boxhead"><h2>고대 LMS</h2>${ku.linked()?'<span class="pill new">본문 연결됨</span>':'<span class="pill dim">PC 베타</span>'}</div>
  <p class="helper">${data.kuLast?'마지막 반영 · '+formatTime(data.kuLast):'고대 LMS에서 즐겨찾기로 과목을 한 번에 확인해요.'}</p>
  ${button('kuGuide','고대 LMS 가져오기','refresh','wide')}
+ ${button('brief','공지 요약','notice','wide')}
  <hr><div class="boxhead"><h2>캘린더 비교</h2></div><p class="helper">주차학습 목록에서 캘린더에 빠진 마감을 찾아요.</p>${button('compare','누락 일정 찾기','clock','wide')}
  <hr><div class="boxhead"><h2>웹 알림</h2><span class="pill ${on?'new':'dim'}">${on?'켜짐':'알림함만'}</span></div>
- <p class="helper">마감 24시간 전과 3시간 전에 알려드려요. 새 글과 기한 변경은 목록을 다시 가져올 때 확인해요.</p>
+ <p class="helper">일정 24시간 전과 3시간 전에 알려드려요. 새 글과 기한 변경은 목록을 다시 가져올 때 확인해요.</p>
  ${button('notify',on?'브라우저 알림 끄기':'브라우저 알림 켜기','chat','wide')}
  <p class="fine">탭이 열려 있을 때 확인해요. 다시 방문하면 아직 기한이 남은 일정을 확인해요.</p>
  ${active.some(x=>dueOf(x)>now())?`<div class="export">${button('export','남은 일정 내보내기 (.ics)','clock','tool')}<p class="fine">휴대폰 캘린더에 추가하고 알림 설정을 확인하세요. 파일은 자동으로 갱신되지 않아요.</p></div>`:''}`;
@@ -244,7 +251,7 @@ function edit(rows,idx=null,skipped=0){
  <label>제목<input data-title maxlength="180" placeholder="예) 실습 과제" value="${esc(x.title)}"></label>
  <div class="pair"><label>과목명<input data-group maxlength="80" value="${esc(x.course)}" placeholder="내 수업"></label>
  <label>분류<select data-kind>${options(x.kind)}</select></label></div>
- <label><span data-what>${post(x.kind)?'게시 시각':x.kind==='video'?'출석 인정 마감':'마감 시각'}</span><input type="datetime-local" data-time value="${stamp(x)==null?'':minute(stamp(x))}"></label>
+ <label><span data-what>${timeLabel(x.kind)}</span><input type="datetime-local" data-time value="${stamp(x)==null?'':minute(stamp(x))}"></label>
  <label class="enable" data-att ${x.kind==='video'?'':'hidden'}><input type="checkbox" data-req ${x.required!==false?'checked':''}> 출결 대상 영상</label>
  </section>`).join('')}
  <div class="savebar">${idx!==null?button('delete','삭제','','quiet danger'):lastMode!=='manual'?button('back','다시 입력'):''}
@@ -301,7 +308,7 @@ modal.addEventListener('change',({target})=>{
  if(target.hasAttribute('data-kind')){
    const s=target.closest('section'),k=target.value;
    s.querySelector('[data-att]').hidden=k!=='video';
-   s.querySelector('[data-what]').textContent=post(k)?'게시 시각':k==='video'?'출석 인정 마감':'마감 시각';
+   s.querySelector('[data-what]').textContent=timeLabel(k);
  }
 });
 document.addEventListener('click',async ev=>{
@@ -311,6 +318,7 @@ document.addEventListener('click',async ev=>{
   if(target){view=target;filter='all';limit=25;render();return}
   if(campus.action(act,k,i))return;
   if(ku.action(act))return;
+  if(brief.action(act,i))return;
   if(act==='compare'||act==='compareDemo'){compareForm(act==='compareDemo');return}
   if(act==='runCompare'){await compareNow();return}
   if(act==='compareBack'){compareForm(false,comparison);return}
@@ -323,6 +331,7 @@ document.addEventListener('click',async ev=>{
   if(act==='close'){modal.close();return}
   if(act==='help'){
     dialog('수업 알림 사용법',`<p>학교와 관계없이 일정 텍스트나 캘린더 파일을 가져오세요. 별도 계정이 필요 없어요.</p>
+    <h3>공지 요약</h3><p>강의자료실에서 불러온 본문은 바로 요약해요. 첫 화면의 공지 요약에 다른 글을 붙여 넣어도 돼요. 글의 표현과 날짜를 규칙으로 찾아서 틀릴 수 있어요. 원문을 확인하고 필요한 일정만 추가하세요. 기존 마감은 직접 수정해야 해요.</p>
     <h3>학교 공지</h3><p>선택한 학교의 공개 게시판을 주기적으로 확인해요. 첫 방문은 기준 목록을 만들고, 이후 새로 수집한 글 중 키워드와 맞는 공지를 알림함에 넣어요. 여러 키워드는 하나만 맞아도 돼요. 학교마다 키워드를 따로 저장해요.</p>
     <h3>누락 일정 찾기</h3><p>주차학습과 캘린더를 과목명·제목·마감 시각으로 비교해요. 두 목록의 과목명이나 제목 표기가 다르면 결과가 달라질 수 있어요. 이미 완료했거나 출결 대상이 아닌 영상은 제외해요. 실제 출석 여부는 학교 시스템에서 확인하세요.</p>
     <h3>목록 붙여넣기</h3><p>날짜와 시간이 있는 줄을 복사하세요. 과목명은 대괄호로 감싸고, 연도가 빠진 일정은 올해로 인식해요. 날짜가 없는 게시글은 분류에서 게시판이나 공지를 선택하세요.</p>

@@ -2,7 +2,7 @@
 // not mean it was completed (e.g. a board page could have failed to load).
 (function (root) {
   "use strict";
-  const types = {assignment:"과제", quiz:"퀴즈", video:"주차학습", notice:"공지", board:"게시판"};
+  const types = {assignment:"과제", quiz:"퀴즈", video:"주차학습", event:"수업", board:"게시판", notice:"공지"};
   const hours = 3600000;
   const keyOf = x => JSON.stringify([x.courseId, x.kind, x.boardId ?? "", x.id]);
   const dueOf = x => (x.kind === 'video' ? x.attendanceDue : x.due) ?? null;
@@ -32,12 +32,12 @@
       const window = reminder(row, now, due);
       let reason = "";
       if (prev && !old && (isPost(row) || (row.done !== true && row.required !== false && (due === null || due > now)))) {
-        reason = ({board:"새 게시글",notice:"새 공지",video:"새 영상",assignment:"새 과제",quiz:"새 퀴즈"})[row.kind];
+        reason = ({board:"새 게시글",notice:"새 공지",video:"새 영상",assignment:"새 과제",quiz:"새 퀴즈",event:"새 수업 일정"})[row.kind];
       } else if (changed && !isPost(row) && row.done !== true && row.required !== false) {
-        reason = row.kind==="video" ? "출석 기한 변경" : "마감 변경";
+        reason = row.kind==="video" ? "출석 기한 변경" : row.kind==="event" ? "일정 변경" : "마감 변경";
       }
       if (window && !sent.includes(window)) {
-        if (!reason) reason = (row.kind==="video" ? "출석 마감" : "마감") + " " + window + "시간 이내";
+        if (!reason) reason = (row.kind==="video" ? "출석 마감" : row.kind==="event" ? "수업 일정" : "마감") + " " + window + "시간 이내";
         sent.push(window);
       }
       state[id] = {due, sent};
@@ -52,7 +52,7 @@
       if (x.duration) parts.push("영상 " + x.duration);
       parts.push((x.required===false ? "시청 기한 " : "출석 마감 ") + formatTime(dueOf(x)));
       if (x.close && x.close!==dueOf(x)) parts.push("열람 종료 " + formatTime(x.close));
-    } else parts.push("마감 " + formatTime(dueOf(x)));
+    } else parts.push((x.kind==="event" ? "일시 " : "마감 ") + formatTime(dueOf(x)));
     if (x.done == null) parts.push("상태 확인 필요");
     return parts.join(" · ");
   }

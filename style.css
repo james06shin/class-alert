@@ -287,3 +287,29 @@ summary{cursor:pointer;font-weight:600}
  .art{width:24%;right:0;top:28px}
 }
 @media(max-width:375px){.heroButtons{gap:8px 12px}.heroButtons button:first-child{width:100%;justify-content:center}}
+.event .badge{background:#e6f2fa;color:#166080}
+#briefInput>.wide{margin-top:16px}
+.brief>.boxhead .quiet{flex:none}
+#briefResult{outline:none;scroll-margin-top:18px}
+.brief{margin:18px 0 0;overflow-wrap:anywhere}
+.brief>.boxhead{font-size:16px;letter-spacing:-.025em}
+.brief>.fine{margin:4px 0 13px}
+.briefEmpty{padding:12px 14px;background:var(--soft);border-radius:12px;font-size:14px}
+.insight{padding:13px 16px;border:1px solid #eadfe3;border-radius:14px;margin-top:10px;background:linear-gradient(105deg,#fff7f8,#fff 72%)}
+.insight strong{color:var(--red);font-size:15px}
+.briefAdd{flex:none;color:var(--red);font-size:13px;font-weight:700;padding:5px 11px;border-radius:9px;background:#fff;border:1px solid #e5cbd3}
+.briefAdd:hover{background:#fff1f4}
+.briefDate{font-size:18px;font-weight:750;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.briefNote{color:#885225;font-size:12px}
+.insight blockquote{margin:9px 0 0;border-left:2px solid #e6ced5;padding-left:10px;line-height:1.6;font-size:14px;color:#575865}
+.briefReview label{margin:10px 0 0}
+.briefReview .wide,#briefSaved .wide{margin-top:13px}
+.briefSuccess{margin-top:10px;font-size:14px;font-weight:700;color:#147159}
+@media(max-width:550px){
+ .heroButtons{display:grid;grid-template-columns:auto auto auto;width:fit-content;column-gap:22px}
+ .heroButtons button:first-child{grid-column:1/-1;width:fit-content}
+ .heroButtons button+button{font-size:13px}
+ .insight{padding:12px}
+ .briefReview input,#briefPosted,#briefCourse{padding:10px 6px;font-size:15px}
+}
+@media(max-width:400px){.briefReview .pair{grid-template-columns:1fr;gap:0}#briefPosted{font-size:14px}}

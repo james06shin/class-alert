@@ -72,7 +72,7 @@ function merge(data,incoming,at,courses=[]){
   data.kuLast=Math.max(data.kuLast||0,at);
   return {added,changed,older};
 }
-function install({$,esc,dialog,button,modal,commit,get,persist,render}){
+function install({$,esc,dialog,button,modal,commit,get,persist,render,brief}){
   let pending=null,channel=null,reader=null,request=null,seq=0,originWindow=null;
   const linked=()=>!!channel&&!originWindow?.closed;
   function postView(x,warning='',temporary=null){
@@ -90,6 +90,7 @@ function install({$,esc,dialog,button,modal,commit,get,persist,render}){
     dialog('강의자료실',`<div class="kuArticle">
       <div class="kuByline">${esc(x.course)} · ${esc(KuAlerts.formatTime(x.posted))}</div>
       <h3>${esc(x.title)}</h3>
+      ${content?.text?.trim()?brief.inline(x,content.text):''}
       ${content?`<div class="kuText">${esc(content.text||(files.length?'글 내용 없이 첨부파일만 있어요.':content.images?'이미지나 영상은 LMS에서 확인해 주세요.':'표시할 본문이 없어요.'))}</div>
         ${files.length?`<section class="kuFiles"><b>첨부파일 ${files.length}개</b><ul>${files.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul><span>다운로드는 LMS 강의자료실에서 할 수 있어요.</span></section>`:''}
         ${content.images||content.shortened?'<p class="fine">미디어나 생략된 내용은 LMS에서 확인해 주세요.</p>':''}

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#971838">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='4' width='28' height='26' rx='7' fill='%239b1539'/%3E%3Cpath d='M10 2v6M22 2v6M7 11h18m-15 8 4 4 8-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>수업 알림</title><meta name="description" content="고려대·한양대·경희대 학교 공지를 모아 보고, LearningX 주차학습과 캘린더를 비교해 빠진 마감을 찾아보세요.">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header>
@@ -21,14 +21,14 @@
 <div class="topline"><span class="chip" id="mode"></span><span id="stamp"></span></div>
 <h1 id="title"></h1>
 <p id="summary"></p>
-</div><div class="week" id="week" aria-label="오늘부터 7일간의 마감 일정"></div>
+</div><div class="week" id="week" aria-label="오늘부터 7일간의 일정"></div>
 </section>
 <section class="banner spotlight" id="campusBanner">
 <div class="intro">
 <div class="topline"><span class="chip">LearningX</span>고려대 · PC 베타</div>
 <h1>놓치기 쉬운 <em>수업 소식</em> 한곳에</h1>
 <p>과제와 영상 마감, 과목 공지와 강의자료실 새 글을 확인하세요.</p>
-<div class="heroButtons"><button data-act="kuGuide">고대 LMS 가져오기 <span aria-hidden="true">→</span></button><button data-act="compare">누락 일정 찾기</button><button data-act="compareDemo">예시로 체험</button></div>
+<div class="heroButtons"><button data-act="kuGuide">고대 LMS 가져오기 <span aria-hidden="true">→</span></button><button data-act="brief">공지 요약</button><button data-act="compare">누락 일정 찾기</button><button data-act="compareDemo">예시로 체험</button></div>
 </div>
 <svg class="art" viewBox="0 0 340 210" aria-hidden="true" fill="none">
 <g transform="rotate(8 177 104)">
@@ -85,13 +85,14 @@
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div role="status" id="toast"></div>
 <script src="ical.js"></script>
-<script src="alerts.js?v=3"></script>
-<script src="parse.js?v=3"></script>
+<script src="alerts.js?v=4"></script>
+<script src="parse.js?v=4"></script>
 <script src="matching.js?v=3"></script>
 <script src="campus.js?v=5"></script>
 <script src="ku-reader.js?v=9"></script>
-<script src="ku-link.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="brief.js?v=1"></script>
+<script src="ku-link.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
 
