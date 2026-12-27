@@ -57,6 +57,13 @@ test('마감 변경과 괄호 속 휴강을 분리하고 본문에 없는 마감
  assert.equal(summarize('기존 마감은 취소합니다.',heading).length,0);
  assert.equal(summarize('제출기한은 내일 오후 7시입니다. 오늘 10:00까지 마치는 것을 추천합니다.','과제').length,1);
 });
+test('목록 번호·중복 날짜 표기와 쉼표로 열거한 휴강일 분리',()=>{
+ const xs=summarize('2. 10/19(월) 과제: 연습 문제\n-일시: 10월 19일 오후 6시까지\n-일시: 10월 21일 강의 시간\n휴강일: 10/26(월), 10/28(수)','과제 세부 일정');
+ assert.deepEqual(Array.from(xs,x=>[x.label,x.day]),[['과제 마감','2026-10-19'],['휴강','2026-10-26'],['휴강','2026-10-28']]);
+ assert.equal(summarize('이번 주 금요일 10월 16일(금)까지 과제를 제출하세요.')[0].day,'2026-10-16');
+ const survey=summarize('10월 15일 설문 조사가 종료되었습니다. 초안 마감일은 10월 18일 / 발표일은 10월 22일로 확정되었습니다.','보고서 과제 마감일 설문');
+ assert.equal(survey.length,1);assert.equal(survey[0].day,'2026-10-18');
+});
 test('수업 일정은 과제 마감과 구분해서 알림 및 캘린더에 표시',()=>{
  const x=row('보강','자료구조','event',t+25*3600000);
  const r=check([x],{},t);assert.equal(r.events[0].reason,'새 수업 일정');
