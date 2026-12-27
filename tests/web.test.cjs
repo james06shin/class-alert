@@ -38,6 +38,25 @@ test('여러 줄의 시험 시간과 장소를 묶고 모호한 시각은 임의
  assert.equal(summarize('내일 3시 보강입니다.')[0].time,'');
  assert.equal(summarize('휴강')[0].label,'휴강');
 });
+test('제목이 여러 주제를 포함해도 휴강일과 마감일을 구분하고 일반 지시는 제외',()=>{
+ const rows=summarize('마지막 수업은 4월 30일입니다. 4.1(수) / 4.8(수)은 휴강일이며, 4월 17일은 과제 제출 마감일입니다.\n- 마감 기한: 4월 29일 오후 8시까지 제출하세요.','과제 제출 및 휴강 안내',Date.parse('2026-04-01'));
+ assert.deepEqual(Array.from(rows,x=>x.label+' '+x.day),['휴강 2026-04-01','휴강 2026-04-08','과제 마감 2026-04-17','과제 마감 2026-04-29']);
+ assert.equal(rows[3].time,'20:00');
+ assert.equal(summarize('시험 전에 준비물을 확인하세요. 시험지에 답을 적으세요. 시험 응시 유의사항을 보세요.','기말고사 안내').length,0);
+ assert.equal(summarize('보고서를 제출한 학생들에게 공지합니다. 자료를 첨부합니다.').length,0);
+ assert.equal(summarize('내일 10시 30분까지 시험장 입실입니다.')[0].label,'시험장 입실');
+});
+test('마감 변경과 괄호 속 휴강을 분리하고 본문에 없는 마감은 제목에서 확인',()=>{
+ const split=summarize('마감 시간: 10월 29일(목) 오후 2시까지 (연장) (※10월 23일(금) 휴강)','개인 과제');
+ assert.deepEqual(Array.from(split,x=>[x.label,x.day,x.time]),[['과제 기한 연장','2026-10-29','14:00'],['휴강','2026-10-23','']]);
+ const [moved]=summarize('초안 제출일: 10/14 18:00까지 → 10/17 20:00까지');
+ assert.equal(moved.label,'과제 기한 변경');assert.equal(moved.detail,'초안');assert.equal(moved.day,'2026-10-17');
+ const heading='보고서 제출 안내 (마감: 오늘 오후 7시)';
+ const [a]=summarize('작성한 파일을 확인하세요.',heading);
+ assert.equal(a.day,'2026-10-13');assert.equal(a.time,'19:00');
+ assert.equal(summarize('기존 마감은 취소합니다.',heading).length,0);
+ assert.equal(summarize('제출기한은 내일 오후 7시입니다. 오늘 10:00까지 마치는 것을 추천합니다.','과제').length,1);
+});
 test('수업 일정은 과제 마감과 구분해서 알림 및 캘린더에 표시',()=>{
  const x=row('보강','자료구조','event',t+25*3600000);
  const r=check([x],{},t);assert.equal(r.events[0].reason,'새 수업 일정');

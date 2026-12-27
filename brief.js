@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 // Dates are interpreted in Korea, relative to the publication date of the post.
-const dates=/(?<![\d:./-])(?:(\d{4}|\d{2})\s*(?:년|[./-])\s*)?(\d{1,2})\s*(?:월|[./-])\s*(\d{1,2})(?!\d)\s*일?|(?:이번|다음|금|차)\s*주\s*[월화수목금토일]요일|오늘|금일|내일|익일|모레/g;
+const dates=/(?<![\d./-])(?<!\d:)(?:(\d{4}|\d{2})\s*(?:년|[./-])\s*)?(\d{1,2})\s*(?:월|[./-])\s*(\d{1,2})(?!\d)\s*일?|(?:이번|다음|금|차)\s*주\s*[월화수목금토일]요일|오늘|금일|내일|익일|모레/g;
 const clocks=/(?<!\d)(?:(오전|오후|아침|저녁|밤|낮|am|pm)\s*)?(\d{1,2})\s*(?::\s*(\d{2})(?!\d)|시(?!간)(?:\s*(\d{1,2})\s*분|\s*(반))?)\s*(am|pm)?|정오/gi;
 const pad=n=>String(n).padStart(2,'0');
 const shift=(day,n)=>new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10);
@@ -59,7 +59,7 @@ function schedule(line,base,deadline){
   if(!time)notes.push(ts[0]?'시간·오전/오후 확인':'시간 확인');
   return {day,time,note:notes.join(' · ')};
 }
-const assignment=/과제|레포트|리포트|보고서|제출|숙제|과업|프로젝트/;
+const assignment=/과제|레포트|리포트|보고서|제출|숙제|과업|프로젝트|포트폴리오|에세이/;
 const video=/동영상|영상|녹화|시청|수강\s*기간|출석\s*인정/;
 const exam=/중간\s*(?:고사|시험)|기말\s*(?:고사|시험)|시험|퀴즈/;
 const deadline=/마감|제출|기한|기일|까지|연장|기간|시청\s*완료/;
@@ -68,10 +68,23 @@ const negation=/않|아닙|아님|아니|아닌|없|취소|잘못|정상\s*(?:�
 function classify(line,heading){
   const result=[];
   const add=(label,kind='event',detail='')=>result.push({label,kind,detail});
-  const contextual=!!line.match(dates)||!!line.match(clocks)||/기한|마감|일시|일정|까지/.test(line);
-  const own=/휴강|보강|과제|시청|출석|영상|시험|고사|퀴즈|강의실|제출|보고서/.test(line);
-  const context=contextual||room.test(heading)&&/→|\d{2,4}호/.test(line);
-  const s=context&&!own?heading+' '+line:line;
+  const timed=!!line.match(dates)||!!line.match(clocks);
+  // A post title can mention several unrelated dates. Inherit a single topic
+  // only for short field values, never all the keywords from the post title.
+  const own=/휴강|보강|시청|출석|영상|강의실/.test(line)||assignment.test(line)||exam.test(line);
+  const field=/^\s*[-•▶*]?\s*(?:일시|일정|날짜|시간|일자|변경\s*후)\s*[:：]/.test(line)||
+    /^(?:\d|내일|오늘|모레|이번\s*주|다음\s*주)/.test(line)&&line.length<=38&&!/[가-힣]{4}/.test(line);
+  let s=line;
+  if(!own&&!negation.test(heading)){
+    if(room.test(heading)&&/→|\d{2,4}호/.test(line))s='강의실 변경 '+line;
+    else if(assignment.test(heading)&&/기한|마감|제출일|연장/.test(line))s='과제 '+line;
+    else if(video.test(heading)&&deadline.test(line))s='영상 '+line;
+    else if(timed&&field){
+      const topics=[heading.match(exam)?.[0],/휴강/.test(heading)&&'휴강',/보강/.test(heading)&&'보강',
+        assignment.test(heading)&&'과제 마감',video.test(heading)&&'영상 마감'].filter(Boolean);
+      if(topics.length===1)s=topics[0]+' '+line;
+    }
+  }
   if(negation.test(s))return result;
   const online=/비대면|온라인|원격|zoom|줌/i.test(s);
   const mode=/영상|동영상|녹화/.test(s)?'온라인 영상':/zoom|줌/i.test(s)?'Zoom':online?'비대면':/대면|오프라인/.test(s)?'대면':'';
@@ -82,13 +95,15 @@ function classify(line,heading){
     const rooms=s.match(/(?:[가-힣A-Za-z0-9]+(?:관|동|센터)\s*)?[A-Za-z]?\d{2,4}\s*호(?:실)?/g);
     add(/시험장/.test(s)?'시험장 변경':'강의실 변경','event',rooms?.at(-1)||'');
   }
-  if(exam.test(s)&&!/(?:시험|고사)\s*(?:범위|문제|대비|성적|결과|해설)/.test(s)&&!assignment.test(s)&&!result.length){
-    add(/중간/.test(s)?'중간고사':/기말/.test(s)?'기말고사':/퀴즈/.test(s)?'퀴즈':'시험',/퀴즈/.test(s)?'quiz':'event');
+  if(timed&&(exam.test(s)||/고사장/.test(s)&&/입실|퇴실/.test(s))&&!/(?:시험|고사)\s*(?:범위|문제|대비|성적|결과|해설)|시험지|유의사항|신분증|배정\s*명단/.test(s)&&!assignment.test(s)&&!result.length){
+    const label=/입실/.test(s)?'시험장 입실':/퇴실/.test(s)?'시험장 퇴실':/중간/.test(s)?'중간고사':/기말/.test(s)?'기말고사':/퀴즈/.test(s)?'퀴즈':'시험';
+    add(label,label==='퀴즈'?'quiz':'event');
   }
-  if(deadline.test(s)||contextual&&/과제\s*[:：]/.test(s)){
-    if(assignment.test(s)||(!result.length&&assignment.test(heading))){
-      add(/연장/.test(s)?'과제 기한 연장':/변경|연기|조정/.test(s)?'과제 기한 변경':'과제 마감','assignment');
-    }else if((video.test(s)||video.test(heading))&&/시청|출석|수강|기한|마감|까지/.test(s)){
+  if(!result.length&&timed&&(deadline.test(s)||/과제\s*[:：]/.test(s))&&!/권장|추천|제출\s*여부|제출한\s*(?:분|학생)|제출\s*완료한|발표합니다/.test(s)){
+    if(assignment.test(s)){
+      const subject=line.match(/(?:^|[-•\s])(초고|초안|완성본|최종본|수정본|개요|최종\s*보고서)\s*제출/)?.[1]||'';
+      add(/연장/.test(s)?'과제 기한 연장':/변경|연기|조정|→|⇒|->/.test(s)?'과제 기한 변경':'과제 마감','assignment',subject);
+    }else if(video.test(s)&&/시청|출석|수강|기한|마감|까지/.test(s)){
       add('출석 인정 기한','video');
     }
   }
@@ -97,7 +112,8 @@ function classify(line,heading){
 function analyze({text,title='',posted=Date.now()}){
   const base=Plan.day(posted),findings=[],seen=new Set();
   let heading=title.slice(0,180);
-  const lines=text.slice(0,40000).replace(/\r/g,'')
+  const lines=text.slice(0,40000).trim().replace(/\r/g,'')
+    .replace(/\([ \t]{0,3}[※*]?([^()\n]{0,25}(?:\([월화수목금토일]\))?[^()\n]{0,10}휴강[^()\n]{0,6})\)/g,'\n$1\n')
     .replace(/([:：])\s*\n\s*/g,'$1 ')
     .split(/\n+|(?<=[!?。])\s+|(?<!\d)\.\s+|[;；]|[,，]\s*(?!\d)|(?<=하며|하고|이고|이며|되며|합니다|입니다)\s+(?=\S)/);
   for(const raw of lines){
@@ -111,7 +127,8 @@ function analyze({text,title='',posted=Date.now()}){
     }
     if(lines.length>1&&line.length<60&&!line.match(dates)&&!negation.test(line)&&
        /(?:안내|공지|일시|기한|일정|마감|연장|변경|휴강|보강|제출|시험|고사|\])$/.test(line)){
-      heading=line;continue;
+      if(/휴강|보강/.test(line)||assignment.test(line)||exam.test(line)||video.test(line)||room.test(line))heading=line;
+      continue;
     }
     const kinds=classify(line,heading);
     if(!kinds.length)continue;
@@ -119,13 +136,24 @@ function analyze({text,title='',posted=Date.now()}){
     if(kinds.length>1&&timing.day){
       timing.day=timing.time='';timing.note='일정별 날짜 확인';
     }
-    for(const item of kinds){
-      const key=[item.label,item.detail,timing.day,timing.time,line].join('|');
+    const days=kinds.length===1&&kinds[0].label==='휴강'?[...line.matchAll(dates)]:[];
+    const listed=days.length>=2&&days.length<=6&&!line.match(clocks)&&days.every((d,i)=>!i||
+      /^\s*(?:\([월화수목금토일](?:요일)?\))?\s*(?:\/|,|·|및|와|과)\s*$/.test(line.slice(days[i-1].index+days[i-1][0].length,d.index)));
+    const times=listed?days.map(d=>schedule(d[0],base,false)):[timing];
+    for(const item of kinds)for(const when of times){
+      const key=[item.label,item.detail,when.day,when.time,when.day&&when.time?'':line].join('|');
       if(seen.has(key))continue;
       seen.add(key);
-      findings.push({...item,...timing,evidence:line});
+      findings.push({...item,...when,evidence:line});
       if(findings.length===12)return findings;
     }
+  }
+  // Some notices put the only deadline in the title. Avoid reviving a date
+  // superseded or explicitly withdrawn in the body.
+  if(title&&assignment.test(title)&&/기한|마감/.test(title)&&!negation.test(title)&&
+    !findings.some(it=>it.kind==='assignment')&&!/(?:제출|과제|마감|기한).{0,25}(?:폐지|취소|연장|변경|없|않)/.test(text)){
+    const when=schedule(title,base,true);
+    if(when.day&&when.time)findings.push({kind:'assignment',label:'과제 마감',detail:'',...when,evidence:'제목 · '+title});
   }
   return findings;
 }
