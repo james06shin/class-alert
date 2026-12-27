@@ -179,6 +179,17 @@ test('누락된 영상 마감을 채울 때 가짜 변경 알림 방지, 다음 
 const boardContext=vm.createContext({});
 vm.runInContext(code('ku-reader.js'),boardContext);
 const {readKuMaterials}=boardContext;
+test('일반 목록 재수집은 저장한 본문 유지, 다른 글·파일 입력으로는 본문을 덮어쓰지 않음',()=>{
+ const data=kuData(),post={kind:'board',title:'보충자료',time:t-60000};
+ sync(data,[post]);
+ data.items[0].kuBody={text:'저장된 글',files:['수업.pdf'],at:t};
+ const injected={...post,kuBody:{text:'다른 글'}};
+ const result=sync(data,[injected,{...injected,time:t-1000}],t+1);
+ assert.equal(data.items[0].kuBody.text,'저장된 글');
+ assert.equal(data.items[1].kuBody,undefined);
+ assert.equal(result.events.length,1);
+ assert.equal(result.events[0].row.kuBody,undefined);
+});
 test('한글 표 제목에 정렬 문구가 붙어도 작성자 없이 제목과 한국 시각만 수집',()=>{
  const raw='No\t제목 정렬\t북마크\t작성자\t등록 일시\t조회수\n3\t실습 자료\t\t작성자정보\t2026-03-05 14:07:30\t92';
  const {items,missed}=readKuMaterials(raw);

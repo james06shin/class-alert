@@ -1,6 +1,6 @@
 // The same board parser runs in the bookmark and in the local table importer.
 // Never take a whole row as the title; it could include the author and views.
-function readKuMaterials(source){
+function readKuMaterials(source,onRow){
   const clean=s=>String(s??'').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/\s+/g,' ').trim();
   const text=e=>clean(e?.textContent)||clean(e?.innerText);
   function postedAt(raw){
@@ -27,16 +27,14 @@ function readKuMaterials(source){
   const title=cols.findIndex(h=>/제목|^title|^subject/i.test(h));
   const date=cols.findIndex(h=>/등록일|작성일|createddate|posteddate/i.test(h));
   const items=[],fail={title:0,date:0,shape:0};
-  const oldHeaders=raw?[]:Array.from(source.querySelectorAll('thead th'),e=>e.innerText.trim());
-  const oldTitle=oldHeaders.findIndex(t=>/^(제목|Title)$/i.test(t)),oldDate=oldHeaders.findIndex(t=>/등록일|작성일|Created Date|Posted Date/i.test(t));
-  const fixes=new Set();
   for(const cells of rows){
-    let name='',time=null;
+    let name='',time=null,target=null;
     if(!raw&&cells.length===1){
       const cell=cells[0];
       if(cell.colSpan>1){fail.shape++;continue}
       const blocks=Array.from(cell.children);
-      name=text(blocks[0]?.querySelector('span,a'))||text(blocks[0]);
+      target=blocks[0]?.querySelector('span,a')||blocks[0];
+      name=text(target)||text(blocks[0]);
       for(const info of blocks.slice(1)){
         for(const el of info.querySelectorAll('time,span')){
           time=postedAt(text(el));
@@ -51,25 +49,17 @@ function readKuMaterials(source){
       const stamp=date>=0?date:simple?1:cells.length===6?4:-1;
       if(col<0||stamp<0||col>=cells.length||stamp>=cells.length){fail.shape++;continue}
       name=raw?clean(cells[col]):clean(cells[col].innerText)||text(cells[col]);
+      if(!raw&&onRow)target=cells[col].querySelector('div > span, a, span')||cells[col];
       time=raw?postedAt(cells[stamp]):postedAt(text(cells[stamp]))||postedAt(cells[stamp].innerText);
     }
     if(!name){fail.title++;continue}
     if(!time){fail.date++;continue}
-    if(!raw){
-      const oldName=cells.length===1?cells[0].querySelector(':scope > div:first-child > span')?.innerText:cells[oldTitle]?.innerText;
-      const oldStamp=cells.length===1?Array.from(cells[0].querySelectorAll(':scope > div:nth-child(2) span'),s=>s.innerText.trim()).find(s=>postedAt(s)):cells[oldDate]?.innerText;
-      if(!clean(oldName))fixes.add('제목 위치');
-      if(!oldStamp)fixes.add('등록일 위치');
-      else{
-        const match=oldStamp.trim().match(/^(\d{4})[.-](\d{1,2})[.-](\d{1,2})(?:\s+(\d\d:\d\d))?$/);
-        if(!match)fixes.add('등록일 표기');
-        else if(!Number.isFinite(Date.parse(match[1]+'-'+match[2].padStart(2,'0')+'-'+match[3].padStart(2,'0')+'T'+(match[4]||'00:00')+':00+09:00')))fixes.add('날짜 변환');
-      }
-    }
-    items.push({kind:'board',title:name.slice(0,180),time});
+    const item={kind:'board',title:name.slice(0,180),time};
+    items.push(item);
+    if(target&&onRow)onRow(item,target);
   }
   const problem=[['열 구분',fail.shape],['제목',fail.title],['등록일',fail.date]].filter(p=>p[1]).map(([name,n])=>name+' '+n+'건').join(', ');
-  return {items,missed:fail.title+fail.date+fail.shape,problem,fixes:[...fixes]};
+  return {items,missed:fail.title+fail.date+fail.shape,problem};
 }
 // Both functions are included in the bookmark. No remote script or stored login data.
 async function readKoreaCourses(materials){
@@ -92,16 +82,21 @@ async function readKoreaCourses(materials){
     b.type='button';b.onclick=fn;return b;
   };
   const abort=new AbortController();
-  let child=null,timer;
+  let child=null,timer,port,busy=false;
+  function disconnect(){
+    if(port){port.postMessage({type:'closed'});port.close();port=null}
+  }
+  window.addEventListener('pagehide',disconnect,{signal:abort.signal});
+  abort.signal.addEventListener('abort',disconnect,{once:true});
   panel.addEventListener('close',()=>{abort.abort();clearTimeout(timer);panel.remove()});
   control('닫기',()=>panel.close()).style.float='right';
-  make('div','고려대 · 수업 알림 v3','color:#971838;font-weight:700;font-size:13px');
+  make('div','고려대 · 수업 알림 v4','color:#971838;font-weight:700;font-size:13px');
   const heading=make('h2','수강 과목을 확인하고 있어요','margin:8px 0;font-size:21px;line-height:1.4');
   const note=make('div','과제와 공지, 영상 출석 마감, 강의자료실 첫 페이지를 확인해요. 영상과 게시글은 열지 않아요.','color:#585c69;font-size:14px');
   const details=make('div','','max-height:27vh;overflow:auto;margin:14px 0');
   const stage=make('div','','overflow:hidden');
   document.body.append(panel);panel.showModal();
-  const bundle={type:'ku-reader-1',reader:3,at:Date.now(),courses:[]};
+  const bundle={type:'ku-reader-1',reader:4,at:Date.now(),courses:[]};
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const date=s=>typeof s==='string'&&Number.isFinite(Date.parse(s))?Date.parse(s):null;
   const label=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,180);
@@ -161,7 +156,35 @@ async function readKoreaCourses(materials){
     }
     return items;
   }
-  async function learning(course,tool,entry,ref){
+  async function openPost(doc,table,post,channel){
+    const matches=[];
+    materials(table,(row,target)=>{
+      if(row.title===post.title&&row.time===post.time)matches.push(target);
+    });
+    const target=matches[0];
+    if(matches.length!==1||!target?.isConnected||target.closest('a,button')||channel!==port||abort.signal.aborted)
+      throw problem('글을 정확히 찾지 못했어요. 목록을 다시 가져와 주세요.');
+    target.click();
+    const until=Date.now()+12000;
+    let previous='',stable=0;
+    while(Date.now()<until&&!abort.signal.aborted&&channel===port){
+      await delay(300);
+      const editor=doc.querySelector('.k-editor-content .ProseMirror[contenteditable="false"]');
+      if(!editor||(target.isConnected&&target.getClientRects().length))continue;
+      const before=Array.from(doc.querySelectorAll('span,div,h1,h2,h3')).filter(e=>e.compareDocumentPosition(editor)&4&&!e.contains(editor));
+      if(!before.some(e=>label(e.innerText)===post.title))continue;
+      const files=before.find(e=>!e.children.length&&/^(첨부파일|attachments?)$/i.test(label(e.innerText)))?.nextElementSibling;
+      const names=Array.from(files?.children||[],el=>label(el.querySelector('span')?.innerText)).filter(Boolean);
+      const body=editor.innerText.replace(/\r/g,'').replace(/\n{4,}/g,'\n\n\n').trim();
+      const images=editor.querySelectorAll('img,video,iframe,object').length;
+      const result={text:body.slice(0,40000),files:names.slice(0,60),images,shortened:body.length>40000||names.length>60};
+      const sig=JSON.stringify(result);
+      stable=sig===previous?stable+1:0;previous=sig;
+      if(stable>=(body||images?2:5))return result;
+    }
+    throw problem('본문을 확인하지 못했어요. LMS에서 확인해 주세요.');
+  }
+  async function learning(course,tool,entry,ref,post,channel){
     const scale=Math.min(1,stage.clientWidth/1280);
     stage.style.height='150px';
     const frame=make('iframe','','display:block;border:0;width:1280px;max-width:none;height:420px;transform-origin:top left;transform:scale('+scale+')',stage);
@@ -171,7 +194,7 @@ async function readKoreaCourses(materials){
     const until=Date.now()+16000;
     let prior='',best=null;
     try{
-      while(Date.now()<until&&!abort.signal.aborted){
+      while(Date.now()<until&&!abort.signal.aborted&&(!post||channel===port)){
         await delay(320);
         const outer=frame.contentDocument;
         const doc=outer?.querySelector('iframe#tool_content')?.contentDocument;
@@ -196,18 +219,18 @@ async function readKoreaCourses(materials){
         }else{
           reason='글 목록 로딩 시간 초과';
           const empty=/^(?:(?:등록된 )?게시(?:글|물)이 없습니다|There are no posts|No posts found)\.?$/im.test(body);
-          let current=null;
+          let current=null,board=null;
           for(const table of doc.querySelectorAll('table')){
             if(!table.querySelector('tbody tr'))continue;
             const result=materials(table);
-            if(!current||result.items.length>current.items.length)current=result;
+            if(!current||result.items.length>current.items.length){current=result;board=table}
           }
           if(current?.items.length){
             const key=JSON.stringify(current.items);
             stable=prior===key?stable+1:0;prior=key;
             best=current;
-            if(!current.missed&&stable>=2){
-              if(current.fixes.length)entry.notes.push('자료실 보정 · '+current.fixes.join(', '));
+            if((!current.missed||post)&&stable>=2){
+              if(post)return await openPost(doc,board,post,channel);
               return current.items;
             }
           }else if(empty&&!best){
@@ -218,12 +241,33 @@ async function readKoreaCourses(materials){
           }
         }
       }
-      if(best){
+      if(best&&!post){
         if(best.missed)entry.issues.push('자료실 미확인 · '+best.problem);
         return best.items;
       }
       throw problem(reason);
     }finally{frame.remove();stage.style.height=''}
+  }
+  function connect(remote){
+    disconnect();
+    const pipe=new MessageChannel(),channel=port=pipe.port1;
+    channel.onmessage=async({data:q})=>{
+      if(channel!==port||q?.type!=='post'||!Number.isSafeInteger(q.n))return;
+      const reply=result=>channel.postMessage({type:'post',n:q.n,...result});
+      const course=bundle.courses.find(c=>c.id===q.course);
+      const post=course?.items.find(r=>r.kind==='board'&&r.title===q.title&&r.time===q.time);
+      if(!post||busy)return reply({error:busy?'앞선 글을 확인 중이에요.':'최근 조회 목록에 없는 글이에요.'});
+      busy=true;
+      const status=note.textContent;
+      note.textContent='선택한 게시글 한 건을 확인하고 있어요.';
+      try{
+        const detail=await learning(course.id,5,null,null,post,channel);
+        if(typeof detail?.text!=='string')throw problem('현재 첫 페이지에서 글을 찾지 못했어요.');
+        reply({detail});
+      }catch(e){reply({error:e.reason||'LMS에서 글을 열 수 없어요.'})}
+      finally{busy=false;if(port===channel)note.textContent=status}
+    };
+    remote.postMessage(bundle,portal,[pipe.port2]);
   }
   function openReview(){
     const warning=()=>{note.textContent='창 연결이 안 되면 파일을 저장한 후 수업 알림의 고대 LMS 메뉴에서 불러오세요.'};
@@ -294,13 +338,13 @@ async function readKoreaCourses(materials){
     heading.textContent=courses.length+'과목에서 '+total+'건 확인';
     const warnings=bundle.courses.filter(c=>c.issues.length).length;
     if(warnings)make('div',warnings+'과목에 확인할 항목이 있어요. 위 목록을 확인하세요.','color:#9a4120;font-size:13px;margin-bottom:8px');
-    note.textContent='과제·퀴즈, 최근 30일 공지, 영상, 강의자료실 첫 페이지 기준이에요. 과목명, 항목 번호와 제목·시각·상태를 수업 알림 탭으로 보낼 수 있어요. 서버에는 저장하지 않아요.';
+    note.textContent='과목명, 항목 번호, 제목·시각·상태를 수업 알림 탭으로 보내요. 본문을 읽으려면 이 창을 유지하세요. 요청한 글만 열어 본문과 첨부 이름을 전달하며 조회수가 오를 수 있어요.';
     if(!total)return;
     window.addEventListener('message',e=>{
       if(!child||e.source!==child||e.origin!==portal||e.data!=='ku-ready-1')return;
       clearTimeout(timer);
-      child.postMessage(bundle,portal);child=null;
-      note.textContent='수업 알림 탭에서 확인 후 저장하세요. 이 창은 닫아도 돼요.';
+      connect(child);child=null;
+      note.textContent='본문을 읽으려면 이 창을 열어 두세요. 수업 알림에서 요청한 글만 열고 본문과 첨부 이름을 전달해요. 글을 열면 조회수가 오를 수 있어요.';
     },{signal:abort.signal});
     control('수업 알림에서 확인',openReview,true);
     control('파일로 저장',saveFile);

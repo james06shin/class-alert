@@ -268,6 +268,16 @@ summary{cursor:pointer;font-weight:600}
 .kuCourse label input{flex:none}
 .kuCourse ul{padding-left:12px}
 .kuCourse summary{color:#555764;font-size:13px}
+.kuArticle{overflow-wrap:anywhere}
+.kuByline{color:var(--muted);font-size:13px;margin-top:20px}
+.kuArticle h3{margin:5px 0 0;font-size:20px;line-height:1.45;letter-spacing:-.03em}
+.kuText{white-space:pre-wrap;line-height:1.8;font-size:15px;color:var(--ink);padding-top:18px;border-top:1px solid var(--border);margin:18px 0}
+.kuFiles{border-radius:12px;padding:15px;background:#f6f7fa;color:var(--ink);font-size:14px}
+.kuFiles ul{margin:7px 0;padding-left:18px;line-height:1.7}
+.kuFiles span{color:var(--muted);font-size:13px}
+.kuArticle .wide,.kuWait{margin-top:16px}
+.kuWait{color:var(--red);font-size:14px;padding:12px 0}
+.kuLinks{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;border-top:1px solid var(--border);padding-top:12px;flex-wrap:wrap}
 @media(max-width:600px){
  .spotlight .intro{width:100%}
  .heroButtons{font-size:12px;gap:10px 14px}

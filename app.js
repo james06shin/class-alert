@@ -28,7 +28,7 @@ const blank=()=>({items:[],memory:{},events:[],notify:false});
 let data=blank(),canStore=true;
 try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.items)&&Array.isArray(saved.events))data=Campus.pruneRetired(saved);}catch{canStore=false}
 const toast=txt=>{clearTimeout(timer);$('toast').textContent=txt;$('toast').className='show';timer=setTimeout(()=>$('toast').className='',3400)};
-const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{canStore=false;toast('저장 공간이 부족해요. 이 탭에서만 유지돼요.')}};
+const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data));return true}catch{canStore=false;toast('저장 공간이 부족해요. 이 탭에서만 유지돼요.');return false}};
 const button=(action,text,ico='',cls='quiet',extra='')=>`<button class="${cls}" data-act="${action}" ${extra}>${ico?icon(ico):''}${text}</button>`;
 const notifyOK=()=>window.isSecureContext&&'Notification'in window&&Notification.permission==='granted';
 const remaining=x=>Math.ceil((dueOf(x)-now())/60000);
@@ -51,7 +51,7 @@ function receive(rows){
  persist();render();
 }
 const campus=Campus.install({$,esc,icon,get:()=>data,persist,toast,receive});
-const ku=KuLink.install({$,esc,icon,button,dialog,modal,get:()=>data,commit:({added,changed,older})=>{
+const ku=KuLink.install({$,esc,icon,button,dialog,modal,get:()=>data,persist,render,commit:({added,changed,older})=>{
   modal.close();view='tasks';filter='all';limit=25;showOld=false;
   const n=update();
   toast('추가 '+added+'건 · 변경 '+changed+'건 · 알림 '+n+'건'+(older?' · 이전 기록 '+older+'건 제외':''));
@@ -78,9 +78,10 @@ const section=(title,n)=>`<div class="section">${title}<span>${n}</span></div>`;
 function entry(x,e){
  const ispost=post(x.kind),done=x.done;
  const cls=done||late(x)||x.required===false?'dim':ispost?'new':'';
- const desc=x.school?'학교 공지 · 원문 보기':(post(x.kind)?'등록 '+formatTime(x.posted):detail(x));
+ const article=x.ku&&x.kind==='board';
+ const desc=x.school?'학교 공지 · 원문 보기':(post(x.kind)?'등록 '+formatTime(x.posted)+(article?(x.kuBody?' · 본문 저장됨':' · 본문 보기'):''):detail(x));
  return `<article class="entry ${x.kind} ${!e||e.read?'read':''} ${done?'isdone':''}">
-    <button class="row" data-act="${e?'event':'edit'}" data-i="${e?data.events.indexOf(e):idx(x)}">
+    <button class="row" data-act="${e?'event':article?'kuPost':'edit'}" data-i="${e?data.events.indexOf(e):idx(x)}">
     <span class="badge">${icon(x.kind)}</span><span class="content">
     <span class="label"><span class="type">${esc(x.course)} · ${categories[x.kind]}${x.sample?' · 예시':''}</span><span class="pill ${cls}">${esc(e?e.reason:status(x))}</span></span>
     <span class="rowtitle">${esc(x.title)}</span><span class="meta">${esc(e?formatTime(e.at)+' 알림 · ':'')}${esc(e?.previousDue&&e.previousDue!==dueOf(x)?'이전 기한 '+formatTime(e.previousDue)+' · ':'')}${esc(desc)}</span></span></button>
@@ -128,7 +129,7 @@ function render(){
  }
  $('rows').innerHTML=rows||`<div class="blank">${inbox?'아직 받은 알림이 없어요.':'이 분류에 등록한 일정이 없어요.'}</div>`;
  const on=data.notify&&notifyOK();
- $('context').innerHTML=`<div class="boxhead"><h2>고대 LMS</h2><span class="pill dim">PC 베타</span></div>
+ $('context').innerHTML=`<div class="boxhead"><h2>고대 LMS</h2>${ku.linked()?'<span class="pill new">본문 연결됨</span>':'<span class="pill dim">PC 베타</span>'}</div>
  <p class="helper">${data.kuLast?'마지막 반영 · '+formatTime(data.kuLast):'고대 LMS에서 즐겨찾기로 과목을 한 번에 확인해요.'}</p>
  ${button('kuGuide','고대 LMS 가져오기','refresh','wide')}
  <hr><div class="boxhead"><h2>캘린더 비교</h2></div><p class="helper">주차학습 목록에서 캘린더에 빠진 마감을 찾아요.</p>${button('compare','누락 일정 찾기','clock','wide')}
@@ -264,6 +265,7 @@ function save(){
   if(src.sample){x.sample=true;if(!x.id.startsWith('example-'))x.id='example-'+x.id}
   if(src.calendar)x.calendar=true;
   if(src.ku&&src.kind===kind)Object.assign(x,{ku:true,kuChecked:src.kuChecked,id:src.id,courseId:src.courseId});
+  if(x.ku&&src.kuBody&&kind==='board'&&src.title===title&&src.posted===t)x.kuBody=src.kuBody;
   if(!post(kind))x.done=Boolean(src.done);
   const ident=keyOf(x);
   if(selected.has(ident)&&stamp(selected.get(ident))!==t)throw Error('같은 과목에 같은 이름의 일정이 있어요. 제목에 주차나 회차를 추가해 주세요.');
@@ -345,6 +347,7 @@ document.addEventListener('click',async ev=>{
     edit(parsed.rows,null,parsed.skipped);return;
   }
   if(act==='save'){save();return}
+  if(act==='kuPost'){ku.postView(data.items[+i]);return}
   if(act==='edit'){edit([data.items[+i]],+i);return}
   if(act==='delete'){removeAt(original);modal.close();persist();render();toast('일정을 삭제했어요.');return}
   if(act==='export'){
@@ -363,6 +366,8 @@ document.addEventListener('click',async ev=>{
   if(act==='finish'){data.items[+i].done=!data.items[+i].done;update();return}
   if(act==='event'){
     const e=data.events[+i];e.read=true;persist();render();
+    const saved=data.items.find(x=>x.ku&&x.kind==='board'&&keyOf(x)===e.id);
+    if(saved){ku.postView(saved);return}
     const publicPost=e.row.school&&Campus.valid(e.row.url,e.row.school);
     const link=publicPost?`<a href="${esc(e.row.url)}" target="_blank" rel="noopener noreferrer" class="wide primary">학교 원문 보기 ${icon('up')}</a>`:button('locate','현재 일정 열기','','wide primary',`data-i="${i}"`);
     dialog('알림 상세',`<div class="message"><b>${esc(e.row.course)} · ${esc(e.reason)}</b><p>${esc(e.row.title)}</p>${esc(publicPost?day(e.row.posted):detail(e.row))}</div>${link}`);return;
