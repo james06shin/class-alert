@@ -1,6 +1,5 @@
 """Collect the first page of each public board. No LMS sessions or user data."""
 from datetime import date, datetime, timezone
-from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -14,10 +13,7 @@ FILE = ROOT / "notices.json"
 BOARDS = {
     "ku-study": ("ku", "학사", "https://www.korea.ac.kr/ko/567/subview.do"),
     "ku-grant": ("ku", "장학", "https://www.korea.ac.kr/ko/568/subview.do"),
-    "ku-cs": ("ku", "정보대학 학부", "https://info.korea.ac.kr/info/board/notice_under.do"),
-    "ku-cs-grant": ("ku", "정보대학 장학", "https://info.korea.ac.kr/info/board/scholarship_under.do"),
     "hy-grant": ("hy", "서울 장학", "https://sc.hanyang.ac.kr/-12"),
-    "hy-cs": ("hy", "컴퓨터소프트웨어학부", "https://software.hanyang.ac.kr/-06-1"),
     "kh-study": ("kh", "학사", "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200317"),
     "kh-grant": ("kh", "장학", "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200318"),
     "kh-general": ("kh", "일반", "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200316"),
@@ -67,13 +63,6 @@ def extract(board, source):
                 num = m[1]
                 url = base.replace("/list.do", "/view.do") + "&boardId=" + num
                 timing = cells[3]
-            elif board.startswith("ku-cs"):
-                m = re.search(r"[?&]articleNo=(\d+)", unescape(content))
-                if not m:
-                    continue
-                num = m[1]
-                url = f"{base}?mode=view&articleNo={num}"
-                timing = cells[4]
             else:
                 m = re.search(r"jf_view\('(\d+)','([23])','ko'\)", content)
                 if not m:

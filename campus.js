@@ -1,18 +1,26 @@
 (function(root){
 'use strict';
 const names = {ku:'고려대',hy:'한양대',kh:'경희대'};
-const domains = {ku:['www.korea.ac.kr','info.korea.ac.kr'],hy:['software.hanyang.ac.kr','sc.hanyang.ac.kr'],kh:['www.khu.ac.kr']};
+const domains = {ku:'www.korea.ac.kr',hy:'sc.hanyang.ac.kr',kh:'www.khu.ac.kr'};
+const boardsBySchool = {ku:['ku-study','ku-grant'],hy:['hy-grant'],kh:['kh-study','kh-grant','kh-general']};
 const endpoint = 'https://raw.githubusercontent.com/james06shin/class-alert/refs/heads/feeds/notices.json';
 function valid(url,school){
   try {
     const u=new URL(url);
-    return u.protocol==='https:'&&domains[school]?.includes(u.hostname)&&!u.port&&!u.username&&!u.password;
+    return u.protocol==='https:'&&domains[school]===u.hostname&&!u.port&&!u.username&&!u.password;
   } catch { return false }
 }
 const normal=s=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase();
 const matches=(p,words)=>words.some(word=>normal(p.title).includes(normal(word)));
+// Earlier snapshots and other open tabs may still contain departmental feeds.
+function pruneRetired(data){
+  const seen=data.campus?.seen;
+  for(const key of ['ku-cs','ku-cs-grant','hy-cs'])if(seen)delete seen[key];
+  data.events=data.events.filter(({row})=>!(row?.school&&/^(ku|hy)-cs-/.test(row.id)));
+  return data;
+}
 function extract(feed,school){
-  const boards=Object.entries(feed.boards).filter(([,b])=>b.school===school&&valid(b.url,school));
+  const boards=Object.entries(feed.boards).filter(([id,b])=>boardsBySchool[school].includes(id)&&b.school===school&&valid(b.url,school));
   const posts=boards.flatMap(([id,b])=>b.posts.filter(p=>valid(p.url,school)&&typeof p.title==='string'&&/^\d{4}-\d\d-\d\d$/.test(p.date))
     .map(p=>({...p,board:id,label:b.label}))).sort((a,b)=>b.date.localeCompare(a.date));
   return {posts,boards};
@@ -67,7 +75,7 @@ function install({$,esc,icon,get,persist,toast,receive}){
     const unseen=new Map(get().events.filter(e=>!e.read&&e.row.school===school).map(e=>[e.row.id,e]));
     $('matches').textContent=only?'전체 공지 보기':'관심 공지만 보기'+(words.length?' · '+hits.length:'');
     $('matches').setAttribute('aria-pressed',only);
-    $('boards').innerHTML=boards.length<2?'':[['all',{label:'전체'}],...boards].map(([id,b])=>btn('board',esc(b.label),id,id===board)).join('');
+    $('boards').innerHTML=boards.length===1?'<span class="pill dim">'+esc(boards[0][1].label)+'</span>':[['all',{label:'전체'}],...boards].map(([id,b])=>btn('board',esc(b.label),id,id===board)).join('');
     $('postCount').textContent=list.length+'건';
     const delayed=failed||Date.now()-Date.parse(feed.updated)>3*3600000||boards.some(([,b])=>b.stale);
     $('feedTime').textContent=busy?'확인 중…':(delayed?'일부 자료 갱신 지연 · ':'')+asTime(feed.updated)+' 기준';
@@ -93,7 +101,7 @@ function install({$,esc,icon,get,persist,toast,receive}){
         const res=await fetch(url,{credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer',signal});
         if(!res.ok)throw Error();
         const body=await res.json();
-        if(!body.boards?.['hy-grant']||!Number.isFinite(Date.parse(body.updated))||!Object.keys(names).every(k=>extract(body,k).boards.length))throw Error();
+        if(!body.boards||!Number.isFinite(Date.parse(body.updated))||!Object.keys(names).every(k=>extract(body,k).boards.length===boardsBySchool[k].length))throw Error();
         if(!feed||feed.updated<=body.updated)feed=body;
         break;
       }catch{failed=true}
@@ -134,5 +142,5 @@ function install({$,esc,icon,get,persist,toast,receive}){
   const reset=()=>{board='all';only=false;limit=12};
   return {paint,action,sync,reset};
 }
-root.Campus={install,valid,extract,detect,matches};
+root.Campus={install,valid,extract,detect,matches,pruneRetired};
 })(globalThis);

@@ -64,14 +64,33 @@ test('Canvas 과목 접미사, 날짜 뒤 PM, 분 단위 비교, 실제 iCal 처
 });
 test('세 학교 공지의 링크, 게시판, 날짜, 고유 번호 확인',()=>{
  const feed=JSON.parse(code('notices.json')),seen=new Set();
- for(const school of ['ku','hy','kh']){
+ const expected={ku:['ku-grant','ku-study'],hy:['hy-grant'],kh:['kh-general','kh-grant','kh-study']};
+ assert.deepEqual(Object.keys(feed.boards).sort(),Object.values(expected).flat().sort());
+ for(const school of Object.keys(expected)){
    const {posts,boards}=Campus.extract(feed,school);
-   assert.ok(boards.length>=2);assert.ok(posts.length>0);
+   assert.deepEqual(Array.from(boards,([id])=>id).sort(),expected[school]);assert.ok(posts.length>0);
    assert.equal(posts.length,boards.reduce((n,[,b])=>n+b.posts.length,0));
    for(const p of posts){assert(!seen.has(p.id));seen.add(p.id);assert.ok(p.title)}
  }
  assert(!Campus.valid('https://info.korea.ac.kr.example.com/', 'ku'));
  assert(!Campus.valid('javascript:void(0)','hy'));
+});
+test('이전 피드와 알림 내역의 학과 공지만 제외하고 개인 수업과 학교 공통 알림은 보존',()=>{
+ const feed=JSON.parse(code('notices.json'));
+ for(const [id,school,url] of [['ku-cs','ku','https://info.korea.ac.kr/'],['ku-cs-grant','ku','https://info.korea.ac.kr/'],['hy-cs','hy','https://software.hanyang.ac.kr/']]){
+   const p={id:id+'-1234',title:'이전 공지',date:'2026-01-01',url};
+   feed.boards[id]={school,url,posts:[p]};
+   assert(!Campus.valid(url,school));
+   const {posts,boards}=Campus.extract(feed,school);
+   assert(!posts.some(x=>x.id===p.id));
+   assert(!boards.some(([k])=>k===id));
+ }
+ const personal={row:{id:'personal',kind:'board'}},common={row:{id:'ku-study-1234',school:'ku'}};
+ const saved={items:[personal.row],events:[personal,common,...['ku-cs','ku-cs-grant','hy-cs'].map(id=>({row:{id:id+'-1234',school:id.slice(0,2)}}))],
+  campus:{seen:{'ku-cs':{},'ku-cs-grant':{},'ku-study':{},'hy-cs':{}},words:{ku:['장학']}}};
+ const data=Campus.pruneRetired(saved);
+ assert.deepEqual(data.events,[personal,common]);assert.deepEqual(data.items,[personal.row]);
+ assert.deepEqual(data.campus,{seen:{'ku-study':{}},words:{ku:['장학']}});
 });
 test('기존 공지와 재수집은 무알림, 선택한 키워드만 새 알림',()=>{
  const state={},feed=JSON.parse(code('notices.json'));

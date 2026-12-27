@@ -26,7 +26,7 @@ const now=()=>Date.now(),hr=3600000,stamp=x=>x.posted??dueOf(x);
 let view='campus',filter='all',limit=25,showOld=false,timer,drafts=[],original=null;
 const blank=()=>({items:[],memory:{},events:[],notify:false});
 let data=blank(),canStore=true;
-try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.items)&&Array.isArray(saved.events))data=saved;}catch{canStore=false}
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.items)&&Array.isArray(saved.events))data=Campus.pruneRetired(saved);}catch{canStore=false}
 const toast=txt=>{clearTimeout(timer);$('toast').textContent=txt;$('toast').className='show';timer=setTimeout(()=>$('toast').className='',3400)};
 const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{canStore=false;toast('저장 공간이 부족해요. 이 탭에서만 유지돼요.')}};
 const button=(action,text,ico='',cls='quiet',extra='')=>`<button class="${cls}" data-act="${action}" ${extra}>${ico?icon(ico):''}${text}</button>`;
@@ -369,7 +369,7 @@ document.addEventListener('click',async ev=>{
 function tick(){if(!modal.open)update()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();campus.sync()}});
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){
- const next=JSON.parse(e.newValue);
+ const next=Campus.pruneRetired(JSON.parse(e.newValue));
  if(modal.open&&JSON.stringify(data.items)!==JSON.stringify(next.items)){modal.close();toast('다른 탭에서 일정을 수정했어요. 다시 확인해 주세요.')}
  if(next.campus?.school!==data.campus?.school)campus.reset();
  data=next;render();
