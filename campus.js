@@ -2,7 +2,7 @@
 'use strict';
 const names = {ku:'고려대',hy:'한양대',kh:'경희대'};
 const domains = {ku:['www.korea.ac.kr','info.korea.ac.kr'],hy:['software.hanyang.ac.kr','sc.hanyang.ac.kr'],kh:['www.khu.ac.kr']};
-const endpoint = 'https://raw.githubusercontent.com/james06shin/class-alert/feeds/notices.json?v=3';
+const endpoint = 'https://raw.githubusercontent.com/james06shin/class-alert/refs/heads/feeds/notices.json';
 function valid(url,school){
   try {
     const u=new URL(url);
