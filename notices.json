@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T07:18:02+00:00",
+  "updated": "2026-12-27T07:24:41+00:00",
   "boards": {
     "ku-study": {
       "school": "ku",
@@ -31,7 +31,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/2/000110000000002540/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-27T07:18:02+00:00",
+      "checked": "2026-12-27T07:24:41+00:00",
       "stale": false
     },
     "ku-grant": {
@@ -100,193 +100,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/3/000100000000003602/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-27T07:18:02+00:00",
-      "stale": false
-    },
-    "ku-cs": {
-      "school": "ku",
-      "label": "정보대학 학부",
-      "url": "https://info.korea.ac.kr/info/board/notice_under.do",
-      "posts": [
-        {
-          "id": "ku-cs-1590891",
-          "title": "2026학년도 2학기 정보대학 AI·SW작품 및 논문 포스터 경진대회 심사결과 발표 및 상장 수령 안내",
-          "date": "2026-12-22",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590891"
-        },
-        {
-          "id": "ku-cs-1590963",
-          "title": "[학부] 융합전공생 수강신청 운영(안) 안내 /[Undergraduate] Proposed Course Registration Plan Convergence Majors",
-          "date": "2026-12-21",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590963"
-        },
-        {
-          "id": "ku-cs-1590774",
-          "title": "제120회(2027년 2월) 학위수여식(졸업식) 일정 변경 안내 / Notice of Change to the Date of the 120th Commencement Ceremony (February 2027) (2/24 → 2/25)",
-          "date": "2026-12-17",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590774"
-        },
-        {
-          "id": "ku-cs-1590612",
-          "title": "2027학년도 1학기 학적변동 사전 신청 안내 (외국인 또는 군입대 학생 대상)",
-          "date": "2026-12-15",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590612"
-        },
-        {
-          "id": "ku-cs-1590493",
-          "title": "[학부] 2026학년도 2학기 기말 수강소감설문 실시 안내",
-          "date": "2026-12-11",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590493"
-        },
-        {
-          "id": "ku-cs-1590485",
-          "title": "2026학년도 2학기 정보대학 AI·SW작품 및 논문 경진대회 심사 안내",
-          "date": "2026-12-11",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590485"
-        },
-        {
-          "id": "ku-cs-1590319",
-          "title": "[졸업] 인권과 성평등 교육 미이수자 구제 안내 (2027.02. 졸업예정자) / Notice on Make-up Completion of Human Rights and Gender Equality Education(2027.02. Graduates)(~12/13)",
-          "date": "2026-12-08",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590319"
-        },
-        {
-          "id": "ku-cs-1590183",
-          "title": "[학부] 교내시험 부정행위 대응 가이드라인 배포 및 신고 접수처리 안내",
-          "date": "2026-12-07",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590183"
-        },
-        {
-          "id": "ku-cs-1590103",
-          "title": "2026-2 1학년세미나 온라인 합동강좌 및 퀴즈 이수완료 마감기한 안내 / Fall 2026 Freshman Seminar LMS Online Lectures and Quizzes Completion Deadline Notice",
-          "date": "2026-12-04",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590103"
-        },
-        {
-          "id": "ku-cs-1590072",
-          "title": "2026학년도 학사일정 수정 안내 (2027년 2월 일정 관련) / Please be advised that the academic calendar for the Fall Revisions to the 2026 Academic Calendar (February 2027 Schedule)",
-          "date": "2026-12-04",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1590072"
-        },
-        {
-          "id": "ku-cs-1589804",
-          "title": "2027-1 대학(원) 신/편입생 학생증 신청 안내 / Spring 2027 Student ID Application Guide (New&Transfer Students)",
-          "date": "2026-12-01",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1589804"
-        },
-        {
-          "id": "ku-cs-1589574",
-          "title": "[2026-겨울계절학기] 서울과학기술대학교 Outgoing 안내 : 제출기한 12월 09일(수) 17:00까지",
-          "date": "2026-11-25",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1589574"
-        },
-        {
-          "id": "ku-cs-1589575",
-          "title": "[2026-겨울계절학기] 한국과학기술원(KAIST) Outgoing 안내 : 제출기한 11월 27일(금) 17:00까지",
-          "date": "2026-11-25",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1589575"
-        },
-        {
-          "id": "ku-cs-1589544",
-          "title": "2026학년도 2학기 정보대학 AI·SW작품 및 논문 포스터 경진대회",
-          "date": "2026-11-25",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1589544"
-        },
-        {
-          "id": "ku-cs-1589374",
-          "title": "[국제교육팀] 2026학년도 국제동계대학 본교생(학부/대학원) 수강 안내",
-          "date": "2026-11-23",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1589374"
-        },
-        {
-          "id": "ku-cs-1586015",
-          "title": "2026학년도 겨울계절학기 현장실습학기제 운영 계획 안내",
-          "date": "2026-10-01",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=1586015"
-        },
-        {
-          "id": "ku-cs-770268",
-          "title": "정보대학 공간예약 시스템 공지 (261120 ver.) Notice on College of Informatics Space Reservation System",
-          "date": "2025-10-15",
-          "url": "https://info.korea.ac.kr/info/board/notice_under.do?mode=view&articleNo=770268"
-        }
-      ],
-      "checked": "2026-12-27T07:18:02+00:00",
-      "stale": false
-    },
-    "ku-cs-grant": {
-      "school": "ku",
-      "label": "정보대학 장학",
-      "url": "https://info.korea.ac.kr/info/board/scholarship_under.do",
-      "posts": [
-        {
-          "id": "ku-cs-grant-1586209",
-          "title": "2026학년도 2학기 손세찬장학금 신청 안내(생활비) ~10.12.월",
-          "date": "2026-10-07",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=1586209"
-        },
-        {
-          "id": "ku-cs-grant-809065",
-          "title": "[한국타이어앤테크놀로지] R&D 산학장학생 채용 안내",
-          "date": "2026-05-27",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=809065"
-        },
-        {
-          "id": "ku-cs-grant-806945",
-          "title": "[한국고등교육재단] 인재림(人材林)’ 제6기 장학생 선발",
-          "date": "2026-04-23",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=806945"
-        },
-        {
-          "id": "ku-cs-grant-781630",
-          "title": "[현대모비스] 25년 하반기 연구장학생 선발 (~9/12(금) 12:00)",
-          "date": "2025-09-02",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=781630"
-        },
-        {
-          "id": "ku-cs-grant-776137",
-          "title": "[한국고등교육재단] 2025 제51기 해외유학후보장학생 모집 안내",
-          "date": "2025-06-10",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=776137"
-        },
-        {
-          "id": "ku-cs-grant-771409",
-          "title": "[현대차 정몽구 재단] 현대차 정몽구 스칼러십 2025 장학생 모집 (~4/16 수)",
-          "date": "2025-04-08",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=771409"
-        },
-        {
-          "id": "ku-cs-grant-681067",
-          "title": "2025학년도 유한재단 신규장학생 선발 안내",
-          "date": "2024-12-19",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=681067"
-        },
-        {
-          "id": "ku-cs-grant-347064",
-          "title": "2024 한국항공우주산업 KAI 장학생 모집 공고 (04.12 마감)",
-          "date": "2024-04-05",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=347064"
-        },
-        {
-          "id": "ku-cs-grant-339494",
-          "title": "2024학년도 DB김준기문화재단 DB드림리더 장학생 모집 안내",
-          "date": "2023-12-21",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=339494"
-        },
-        {
-          "id": "ku-cs-grant-327582",
-          "title": "2023년 한국고등교육재단 해외/중국유학후보장학생 모집",
-          "date": "2023-07-06",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=327582"
-        },
-        {
-          "id": "ku-cs-grant-318658",
-          "title": "[기업선발 장학생 모집 관련만 게시됩니다.]",
-          "date": "2023-03-13",
-          "url": "https://info.korea.ac.kr/info/board/scholarship_under.do?mode=view&articleNo=318658"
-        }
-      ],
-      "checked": "2026-12-27T07:18:02+00:00",
+      "checked": "2026-12-27T07:24:41+00:00",
       "stale": false
     },
     "hy-grant": {
@@ -367,196 +181,7 @@
           "url": "https://sc.hanyang.ac.kr/-12?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=149513"
         }
       ],
-      "checked": "2026-12-27T07:18:02+00:00",
-      "stale": false
-    },
-    "hy-cs": {
-      "school": "hy",
-      "label": "컴퓨터소프트웨어학부",
-      "url": "https://software.hanyang.ac.kr/-06-1",
-      "posts": [
-        {
-          "id": "hy-cs-248404",
-          "title": "[학생생활관] 2027학년도 1학기 학생생활관 정규 입사 입사자 모집 안내",
-          "date": "2026-12-18",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=248404"
-        },
-        {
-          "id": "hy-cs-248118",
-          "title": "2027학년도 1학기 휴학/복학/자진유급 신청 안내",
-          "date": "2026-12-17",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=248118"
-        },
-        {
-          "id": "hy-cs-248203",
-          "title": "[홍보] 현대자동차그룹 자율주행챌린지 2027 참가팀 모집",
-          "date": "2026-12-17",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=248203"
-        },
-        {
-          "id": "hy-cs-247007",
-          "title": "2027년 2월 졸업예정자 졸업사정 관련 안내문",
-          "date": "2026-12-14",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=247007"
-        },
-        {
-          "id": "hy-cs-247006",
-          "title": "[학사운영팀] 2027년 2월 졸업예정자의「학사학위취득유예」및「다전공포기」신청 안내",
-          "date": "2026-12-14",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=247006"
-        },
-        {
-          "id": "hy-cs-247001",
-          "title": "[컴소 연구실 인턴 모집]HCI Lab (인간-컴퓨터 상호작용 연구실) 인턴연구원 모집",
-          "date": "2026-12-14",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=247001"
-        },
-        {
-          "id": "hy-cs-245306",
-          "title": "2026 2 학년도 학기 기말 시험 수험생 유의사항",
-          "date": "2026-12-07",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=245306"
-        },
-        {
-          "id": "hy-cs-245015",
-          "title": "2027학년도 KC미래장학재단 장학생 모집 공고(~12/24)",
-          "date": "2026-12-04",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=245015"
-        },
-        {
-          "id": "hy-cs-244725",
-          "title": "CSE융합세미나_고려대학교 교수(김승주)_12월 9일",
-          "date": "2026-12-03",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=244725"
-        },
-        {
-          "id": "hy-cs-244512",
-          "title": "[외부장학] 2027학년도 운해장학재단 장학생 신규 모집 공고(~12/17까지)",
-          "date": "2026-12-02",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=244512"
-        },
-        {
-          "id": "hy-cs-244005",
-          "title": "2026-2학기 공통기초과목 기말고사 일정 안내",
-          "date": "2026-11-30",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=244005"
-        },
-        {
-          "id": "hy-cs-244004",
-          "title": "CSE융합세미나_LX세미콘 Architecture팀 연구위원(배정양)_12월 2일",
-          "date": "2026-11-30",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=244004"
-        },
-        {
-          "id": "hy-cs-244002",
-          "title": "2026년 11월 교수님 Q&A - 김은솔 교수님",
-          "date": "2026-11-30",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=244002"
-        },
-        {
-          "id": "hy-cs-242819",
-          "title": "2027-1학기 학부 교내가계곤란장학(사랑의실천/실용인재 장학) 신청 일정안내",
-          "date": "2026-11-24",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=242819"
-        },
-        {
-          "id": "hy-cs-242433",
-          "title": "[국제교류팀] 2026학년도 겨울계절학기 및 2027학년도 1학기 자비유학 신청 안내",
-          "date": "2026-11-23",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=242433"
-        },
-        {
-          "id": "hy-cs-242401",
-          "title": "2026학년도 2학기 기말 강의평가 실시 안내",
-          "date": "2026-11-23",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=242401"
-        },
-        {
-          "id": "hy-cs-241705",
-          "title": "CSE융합세미나_Samsung Research 김형준 staff Engineer_11월 25일",
-          "date": "2026-11-20",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=241705"
-        },
-        {
-          "id": "hy-cs-241501",
-          "title": "2027-1학기 국가장학금(1차) 신청 안내",
-          "date": "2026-11-19",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=241501"
-        },
-        {
-          "id": "hy-cs-240128",
-          "title": "CSE융합세미나 SK Hynix 수석연구원(김동욱)_11월 18일",
-          "date": "2026-11-13",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=240128"
-        },
-        {
-          "id": "hy-cs-238020",
-          "title": "CSE융합세미나 버즈빌 CPO(고재희)_11월 11일",
-          "date": "2026-11-05",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=238020"
-        },
-        {
-          "id": "hy-cs-237713",
-          "title": "2026학년도 겨울계절학기 사회봉사 교과목 수강신청 및 운영계획 안내",
-          "date": "2026-11-04",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=237713"
-        },
-        {
-          "id": "hy-cs-236902",
-          "title": "CSE융합세미나 한성대학교 교수(김태리)_11월 4일",
-          "date": "2026-10-30",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=236902"
-        },
-        {
-          "id": "hy-cs-236310",
-          "title": "2026학년도 2학기 인공지능 마이크로 전공 운영 및 모집 안내",
-          "date": "2026-10-28",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=236310"
-        },
-        {
-          "id": "hy-cs-236309",
-          "title": "2026-겨울학기 및 (연계)2027-1학기 현장실습 운영 안내",
-          "date": "2026-10-28",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=236309"
-        },
-        {
-          "id": "hy-cs-202902",
-          "title": "[학생회] 컴퓨터소프트웨어학부 학생 소통창구 안내",
-          "date": "2026-01-01",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=202902"
-        },
-        {
-          "id": "hy-cs-198595",
-          "title": "교환·자비 유학 학점인정 프로세스 안내 (2025.01.15~)",
-          "date": "2025-08-28",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=198595"
-        },
-        {
-          "id": "hy-cs-203001",
-          "title": "★ 학부 학사업무 담당 연락처 안내★",
-          "date": "2025-01-22",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=203001"
-        },
-        {
-          "id": "hy-cs-202903",
-          "title": "[장학] Hanyang CSE Fellowship (대학원 지원) 안내",
-          "date": "2025-01-01",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=202903"
-        },
-        {
-          "id": "hy-cs-198523",
-          "title": "[양식]연구실실습일지(실용공학연구)",
-          "date": "2024-12-27",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=198523"
-        },
-        {
-          "id": "hy-cs-198518",
-          "title": "출석인정(공결) 내규 개정 안내",
-          "date": "2021-08-26",
-          "url": "https://software.hanyang.ac.kr/-06-1?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=198518"
-        }
-      ],
-      "checked": "2026-12-27T07:18:02+00:00",
+      "checked": "2026-12-27T07:24:41+00:00",
       "stale": false
     },
     "kh-study": {
@@ -625,7 +250,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=320347"
         }
       ],
-      "checked": "2026-12-27T07:18:02+00:00",
+      "checked": "2026-12-27T07:24:41+00:00",
       "stale": false
     },
     "kh-grant": {
@@ -694,7 +319,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323839"
         }
       ],
-      "checked": "2026-12-27T07:18:02+00:00",
+      "checked": "2026-12-27T07:24:41+00:00",
       "stale": false
     },
     "kh-general": {
@@ -763,7 +388,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323450"
         }
       ],
-      "checked": "2026-12-27T07:18:02+00:00",
+      "checked": "2026-12-27T07:24:41+00:00",
       "stale": false
     }
   }
