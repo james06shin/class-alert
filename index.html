@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#971838">
+<title>수업 알림</title><meta name="description" content="수업 목록을 붙여넣거나 캘린더 파일을 가져와 과제, 퀴즈, 영상 마감과 새 소식을 한곳에서 관리하세요.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true"><rect x="2" y="4" width="28" height="26" rx="7" fill="#9b1539"/><path d="M10 2v6M22 2v6M7 11h18m-15 8 4 4 8-8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>수업 알림</div>
+<nav aria-label="화면 선택"><button data-view="tasks">내 일정</button><button data-view="inbox">알림함 <span id="unread"></span></button></nav>
+<button class="open" data-act="add"><span aria-hidden="true">＋</span> 가져오기</button>
+</div></header>
+<main class="wrap">
+<section class="banner">
+<div class="intro">
+<div class="topline"><span class="chip" id="mode"></span><span id="stamp"></span></div>
+<h1 id="title"></h1>
+<p id="summary"></p>
+</div><div class="week" id="week" aria-label="오늘부터 7일간의 마감 일정"></div>
+</section>
+<div class="grid">
+<section class="panel feed">
+<div class="feedhead"><h2 id="feedname"></h2><button id="read" class="quiet"></button></div>
+<div id="filters" class="filters"></div>
+<div id="rows"></div>
+</section>
+<aside>
+<section class="panel tools" id="context"></section>
+<section class="panel preview" id="preview"></section>
+</aside>
+</div>
+<footer>수업 알림 <span>이 브라우저에만 저장돼요　<button data-act="help">도움말</button></span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div role="status" id="toast"></div>
+<script src="ical.js"></script>
+<script src="alerts.js"></script>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+
