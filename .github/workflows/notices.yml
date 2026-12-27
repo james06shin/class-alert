@@ -1,0 +1,43 @@
+name: Refresh public notices
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: public-notices
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the previous public snapshot
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/feeds; then
+            git fetch --depth=1 origin refs/heads/feeds
+            git show FETCH_HEAD:notices.json > notices.json
+            git rev-parse FETCH_HEAD > "$RUNNER_TEMP/previous"
+          fi
+      - name: Retrieve public titles, dates and permalinks
+        run: python3 scripts/notices.py
+      - name: Publish only the JSON file to the feeds branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          blob=$(git hash-object -w notices.json)
+          tree=$(printf '100644 blob %s\tnotices.json\n' "$blob" | git mktree)
+          parents=()
+          if test -s "$RUNNER_TEMP/previous"; then
+            parents=(-p "$(cat "$RUNNER_TEMP/previous")")
+          fi
+          rev=$(git commit-tree "$tree" "${parents[@]}" -m "Refresh notice snapshot")
+          git push origin "$rev:refs/heads/feeds"
