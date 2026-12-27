@@ -54,7 +54,7 @@ function table(){
     await lms.locator('#mark').click();
     const opened=lms.waitForEvent('popup');
     await lms.getByRole('button',{name:'수업 알림에서 확인'}).click({timeout:15000});
-    const page=await opened;page.setDefaultTimeout(10000);
+    let page=await opened;page.setDefaultTimeout(10000);
     const act=name=>page.locator('[data-act="'+name+'"]:visible').first().click();
     const open=i=>page.locator('[data-act=kuPost]').filter({hasText:articles[i]}).click();
     await act('kuCommit');await open(0);
@@ -73,7 +73,19 @@ function table(){
     await act('close');await open(0);
     assert.equal(await page.locator('.kuText').innerText(),text);
     assert.deepEqual(views,['/view/0']);
-    await act('close');await open(1);await act('kuRead');
+    await act('close');
+    const again=lms.waitForEvent('popup');
+    await lms.getByRole('button',{name:'수업 알림에서 확인'}).click();
+    page=await again;page.setDefaultTimeout(14000);
+    assert.match(await page.locator('#kuAuto').innerText(),/1건/);
+    await act('kuAuto');
+    await page.locator('#kuHub progress[value="1"]').waitFor();
+    assert.deepEqual(views,['/view/0','/view/1']);
+    assert.match(await page.locator('.kuDigest').innerText(),/2개.*2건/);
+    await act('kuDigest');
+    assert.equal(await page.locator('.kuDigestRow').count(),2);
+    assert.match(await page.locator('.kuDigestRow').last().innerText(),/슬라이드\.pdf/);
+    await act('close');await open(1);
     await page.locator('.kuFiles').waitFor();
     assert.deepEqual(await page.locator('.kuFiles li').allTextContents(),['슬라이드.pdf','연습.zip']);
     assert.match(await page.locator('.kuText').innerText(),/첨부파일만/);
@@ -87,6 +99,6 @@ function table(){
     assert.equal(await page.locator('.entry.event').count(),1);
     assert.deepEqual(views,['/view/0','/view/1']);
     assert.deepEqual(bad,[]);
-    console.log('PASS: opt-in reading, safe text, files, local cache, summary, event review and deduplication');
+    console.log('PASS: v4 single and batch reads, safe text, files, local cache, summary, event review and deduplication');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

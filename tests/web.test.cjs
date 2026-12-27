@@ -144,6 +144,19 @@ test('기존 공지와 재수집은 무알림, 선택한 키워드만 새 알림
 const {KuLink}=ctx;
 const packet=(items,at=t)=>({type:'ku-reader-1',at,courses:[{id:'312',course:'실습',items}]});
 const kuData=()=>({items:[],memory:{}});
+test('자료실 일괄 조회는 저장한 글을 건너뛰고, 새 글만 최신순으로 한 번씩 요청',()=>{
+ const rows=KuLink.parse(packet([
+   {kind:'board',title:'글 1',time:t},{kind:'board',title:'글 2',time:t+60000},
+   {kind:'board',title:'글 3',time:t+120000},{kind:'notice',title:'일반 공지',time:t},
+   {kind:'assignment',title:'과제',time:t}
+ ])).courses[0].items;
+ const old=[{...rows[0],kuBody:{text:'저장됨'}},{...rows[1],kuBody:{text:'',files:['첨부.pdf']}}];
+ const result=KuLink.planPosts(old,[...rows,rows[2]]);
+ assert.equal(result.cached,2);assert.equal(result.queue.length,1);assert.equal(result.queue[0].title,'글 3');
+ const refreshed=KuLink.planPosts(old,rows,true);
+ assert.deepEqual(Array.from(refreshed.queue,x=>x.title),['글 3','글 2','글 1']);
+ old[1].title='이전 제목';assert.equal(KuLink.planPosts(old,rows).queue.length,2);
+});
 function sync(data,rows,at=t){
  const pack=KuLink.parse(packet(rows,at));
  const summary=KuLink.merge(data,pack.courses[0].items,pack.at);

@@ -90,7 +90,7 @@ function entry(x,e){
     <button class="row" data-act="${e?'event':article?'kuPost':'edit'}" data-i="${e?data.events.indexOf(e):idx(x)}">
     <span class="badge">${icon(x.kind)}</span><span class="content">
     <span class="label"><span class="type">${esc(x.course)} · ${categories[x.kind]}${x.sample?' · 예시':''}</span><span class="pill ${cls}">${esc(e?e.reason:status(x))}</span></span>
-    <span class="rowtitle">${esc(x.title)}</span><span class="meta">${esc(e?formatTime(e.at)+' 알림 · ':'')}${esc(e?.previousDue&&e.previousDue!==dueOf(x)?'이전 기한 '+formatTime(e.previousDue)+' · ':'')}${esc(desc)}</span></span></button>
+    <span class="rowtitle">${esc(x.title)}</span>${article&&!e?ku.preview(x):''}<span class="meta">${esc(e?formatTime(e.at)+' 알림 · ':'')}${esc(e?.previousDue&&e.previousDue!==dueOf(x)?'이전 기한 '+formatTime(e.previousDue)+' · ':'')}${esc(desc)}</span></span></button>
     ${!ispost&&!e?`<div class="bottom">${button('finish',done?'완료 취소':(x.kind==='video'?'시청 완료':x.kind==='quiz'?'응시 완료':x.kind==='event'?'확인 완료':'제출 완료'),'check','action',`data-i="${idx(x)}"`)}</div>`:''}
   </article>`;
 }
@@ -105,6 +105,7 @@ function render(){
  const archive=all.filter(x=>x.done||late(x)||x.required===false);
  const posts=all.filter(x=>post(x.kind)).sort((a,b)=>b.posted-a.posted);
  const inbox=view==='inbox', empty=all.length===0;
+ ku.paint(!inbox&&(filter==='all'||filter==='board'));
  const active=all.filter(x=>!x.done&&!isPost(x)&&!late(x)&&x.required!==false).sort((a,b)=>(dueOf(a)??Infinity)-(dueOf(b)??Infinity));
  $('week').innerHTML=Array.from({length:7},(_,i)=>{
    const time=now()+i*86400000;
@@ -317,7 +318,7 @@ document.addEventListener('click',async ev=>{
  try{
   if(target){view=target;filter='all';limit=25;render();return}
   if(campus.action(act,k,i))return;
-  if(ku.action(act))return;
+  if(ku.action(act,i))return;
   if(brief.action(act,i))return;
   if(act==='compare'||act==='compareDemo'){compareForm(act==='compareDemo');return}
   if(act==='runCompare'){await compareNow();return}
@@ -367,7 +368,7 @@ document.addEventListener('click',async ev=>{
   }
   if(act==='demo'){example();return}
   if(act==='clear'){dialog('저장된 데이터를 지울까요?',`<p>이 브라우저에 저장된 일정, 키워드와 알림을 모두 삭제해요. 복구할 수 없어요.</p>${button('confirm','모두 삭제','','wide primary')}`);return}
-  if(act==='confirm'){data=blank();draftText=draftGroup='';drafts=[];comparison=null;$('word').value='';campus.reset();modal.close();view='tasks';filter='all';persist();render();return}
+  if(act==='confirm'){ku.reset();data=blank();draftText=draftGroup='';drafts=[];comparison=null;$('word').value='';campus.reset();modal.close();view='tasks';filter='all';persist();render();return}
   if(act==='clearDemo'){for(let j=data.items.length-1;j>=0;j--)if(data.items[j].sample)removeAt(j);view='tasks';filter='all';persist();render();return}
   if(act==='filter'){filter=k;limit=25;render();return}
   if(act==='old'){showOld=!showOld;render();return}
@@ -397,6 +398,7 @@ function tick(){if(!modal.open)update()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();campus.sync()}});
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){
  const next=Campus.pruneRetired(JSON.parse(e.newValue));
+ if(!next.kuLast&&data.kuLast)ku.reset();
  if(modal.open&&JSON.stringify(data.items)!==JSON.stringify(next.items)){modal.close();toast('다른 탭에서 일정을 수정했어요. 다시 확인해 주세요.')}
  if(next.campus?.school!==data.campus?.school)campus.reset();
  data=next;render();
