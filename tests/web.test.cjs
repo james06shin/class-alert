@@ -176,3 +176,31 @@ test('누락된 영상 마감을 채울 때 가짜 변경 알림 방지, 다음 
  assert.equal(data.items[0].attendanceDue,due);
  assert.deepEqual(importKu(data,[{...video,time:due+3600000}],{},t+3).map(e=>e.reason),['출석 기한 변경']);
 });
+const boardContext=vm.createContext({});
+vm.runInContext(code('ku-reader.js'),boardContext);
+const {readKuMaterials}=boardContext;
+test('한글 표 제목에 정렬 문구가 붙어도 작성자 없이 제목과 한국 시각만 수집',()=>{
+ const raw='No\t제목 정렬\t북마크\t작성자\t등록 일시\t조회수\n3\t실습 자료\t\t작성자정보\t2026-03-05 14:07:30\t92';
+ const {items,missed}=readKuMaterials(raw);
+ assert.equal(missed,0);
+ assert.equal(items[0].time,Date.UTC(2026,2,5,5,7));
+ assert.equal(items[0].title,'실습 자료');
+ assert(!JSON.stringify(items).includes('작성자정보'));
+});
+test('누락된 제목과 등록일을 구분하고 잘못된 날짜는 저장하지 않음',()=>{
+ const result=readKuMaterials('제목\t등록일시\n첫 글\t2026-12-03 20:01\n\t2026-12-05 01:01\n둘째 글\t2026-02-30 12:00\n세 번째\t날짜 없음');
+ assert.equal(result.missed,3);
+ assert.match(result.problem,/제목 1건, 등록일 2건/);
+ assert.equal(result.items.length,1);
+});
+test('DOM 표와 두 열 목록이 같은 게시글 식별자로 합쳐지고 재반영은 무알림',()=>{
+ const original='주차별 참고자료\t2026-12-10 15:15';
+ const table={querySelectorAll:q=>q.includes('thead')?[]:[{cells:['1','주차별 참고자료','','누군가','2026-12-10\u200b 15:15','9'].map(s=>({textContent:s,innerText:s}))}]};
+ const docRows=readKuMaterials(table),copy=readKuMaterials(original);
+ assert.equal(docRows.items.length,1);
+ assert.deepEqual(docRows.items,copy.items);
+ const data=kuData();
+ assert.equal(importKu(data,docRows.items).length,0);
+ assert.equal(importKu(data,copy.items,{},t+1).length,0);
+ assert.equal(data.items.length,1);
+});

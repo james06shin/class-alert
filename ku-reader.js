@@ -1,5 +1,78 @@
-// This entire function is the bookmark. No remote script or stored login data.
-async function readKoreaCourses(){
+// The same board parser runs in the bookmark and in the local table importer.
+// Never take a whole row as the title; it could include the author and views.
+function readKuMaterials(source){
+  const clean=s=>String(s??'').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/\s+/g,' ').trim();
+  const text=e=>clean(e?.textContent)||clean(e?.innerText);
+  function postedAt(raw){
+    const m=clean(raw).match(/(?:^|[^\d])(\d{4})\s*[./년-]\s*(\d\d?)\s*[./월-]\s*(\d\d?)(?!\d)(?:[일.]?)(?:[\sT]*(?:\([^)]+\)\s*)?(오전|오후)?\s*(\d\d?)\s*:\s*(\d\d)(?::\d\d)?\s*(AM|PM)?)?/i);
+    if(!m)return null;
+    const [,y,month,d,am,h='0',min='0',suffix]=m;
+    const meridian=(am||suffix||'').toUpperCase();
+    if(+min>=60||+h>23||meridian&&+h>12)return null;
+    const hour=meridian?+h%12+(/오후|PM/.test(meridian)?12:0):+h;
+    const t=Date.UTC(+y,+month-1,+d,hour-9,+min);
+    const check=new Date(t+32400000);
+    return check.getUTCFullYear()===+y&&check.getUTCMonth()===+month-1&&check.getUTCDate()===+d?t:null;
+  }
+  const raw=typeof source==='string';
+  let headers,rows;
+  if(raw){
+    rows=source.split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split('\t'));
+    headers=rows.length&&rows[0].some(v=>/^(제목|title|subject)/i.test(clean(v)))&&rows[0].some(v=>/등록일|작성일|createddate|posteddate/i.test(clean(v).replace(/\s/g,'')))?rows.shift():[];
+  }else{
+    headers=Array.from(source.querySelectorAll('thead th,thead td'),text);
+    rows=Array.from(source.querySelectorAll('tbody tr'),tr=>Array.from(tr.cells));
+  }
+  const cols=headers.map(h=>clean(h).replace(/\s+/g,''));
+  const title=cols.findIndex(h=>/제목|^title|^subject/i.test(h));
+  const date=cols.findIndex(h=>/등록일|작성일|createddate|posteddate/i.test(h));
+  const items=[],fail={title:0,date:0,shape:0};
+  const oldHeaders=raw?[]:Array.from(source.querySelectorAll('thead th'),e=>e.innerText.trim());
+  const oldTitle=oldHeaders.findIndex(t=>/^(제목|Title)$/i.test(t)),oldDate=oldHeaders.findIndex(t=>/등록일|작성일|Created Date|Posted Date/i.test(t));
+  const fixes=new Set();
+  for(const cells of rows){
+    let name='',time=null;
+    if(!raw&&cells.length===1){
+      const cell=cells[0];
+      if(cell.colSpan>1){fail.shape++;continue}
+      const blocks=Array.from(cell.children);
+      name=text(blocks[0]?.querySelector('span,a'))||text(blocks[0]);
+      for(const info of blocks.slice(1)){
+        for(const el of info.querySelectorAll('time,span')){
+          time=postedAt(text(el));
+          if(time)break;
+        }
+        if(time)break;
+      }
+    }else{
+      const simple=raw&&cells.length===2;
+      // LearningX desktop has No, title, bookmark, author, created, views.
+      const col=title>=0?title:simple?0:cells.length===6?1:-1;
+      const stamp=date>=0?date:simple?1:cells.length===6?4:-1;
+      if(col<0||stamp<0||col>=cells.length||stamp>=cells.length){fail.shape++;continue}
+      name=raw?clean(cells[col]):clean(cells[col].innerText)||text(cells[col]);
+      time=raw?postedAt(cells[stamp]):postedAt(text(cells[stamp]))||postedAt(cells[stamp].innerText);
+    }
+    if(!name){fail.title++;continue}
+    if(!time){fail.date++;continue}
+    if(!raw){
+      const oldName=cells.length===1?cells[0].querySelector(':scope > div:first-child > span')?.innerText:cells[oldTitle]?.innerText;
+      const oldStamp=cells.length===1?Array.from(cells[0].querySelectorAll(':scope > div:nth-child(2) span'),s=>s.innerText.trim()).find(s=>postedAt(s)):cells[oldDate]?.innerText;
+      if(!clean(oldName))fixes.add('제목 위치');
+      if(!oldStamp)fixes.add('등록일 위치');
+      else{
+        const match=oldStamp.trim().match(/^(\d{4})[.-](\d{1,2})[.-](\d{1,2})(?:\s+(\d\d:\d\d))?$/);
+        if(!match)fixes.add('등록일 표기');
+        else if(!Number.isFinite(Date.parse(match[1]+'-'+match[2].padStart(2,'0')+'-'+match[3].padStart(2,'0')+'T'+(match[4]||'00:00')+':00+09:00')))fixes.add('날짜 변환');
+      }
+    }
+    items.push({kind:'board',title:name.slice(0,180),time});
+  }
+  const problem=[['열 구분',fail.shape],['제목',fail.title],['등록일',fail.date]].filter(p=>p[1]).map(([name,n])=>name+' '+n+'건').join(', ');
+  return {items,missed:fail.title+fail.date+fail.shape,problem,fixes:[...fixes]};
+}
+// Both functions are included in the bookmark. No remote script or stored login data.
+async function readKoreaCourses(materials){
   'use strict';
   if(location.origin!=='https://mylms.korea.ac.kr'||window!==top){
     alert('고려대 LMS에 로그인하고 내 강의실(대시보드)에서 이 즐겨찾기를 눌러 주세요.');
@@ -22,13 +95,13 @@ async function readKoreaCourses(){
   let child=null,timer;
   panel.addEventListener('close',()=>{abort.abort();clearTimeout(timer);panel.remove()});
   control('닫기',()=>panel.close()).style.float='right';
-  make('div','고려대 · 수업 알림 v2','color:#971838;font-weight:700;font-size:13px');
+  make('div','고려대 · 수업 알림 v3','color:#971838;font-weight:700;font-size:13px');
   const heading=make('h2','수강 과목을 확인하고 있어요','margin:8px 0;font-size:21px;line-height:1.4');
   const note=make('div','과제와 공지, 영상 출석 마감, 강의자료실 첫 페이지를 확인해요. 영상과 게시글은 열지 않아요.','color:#585c69;font-size:14px');
   const details=make('div','','max-height:27vh;overflow:auto;margin:14px 0');
   const stage=make('div','','overflow:hidden');
   document.body.append(panel);panel.showModal();
-  const bundle={type:'ku-reader-1',reader:2,at:Date.now(),courses:[]};
+  const bundle={type:'ku-reader-1',reader:3,at:Date.now(),courses:[]};
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const date=s=>typeof s==='string'&&Number.isFinite(Date.parse(s))?Date.parse(s):null;
   const label=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,180);
@@ -88,27 +161,6 @@ async function readKoreaCourses(){
     }
     return items;
   }
-  function materials(table){
-    const headers=Array.from(table.querySelectorAll('thead th'),e=>e.innerText.trim());
-    const title=headers.findIndex(t=>/^(제목|Title)$/i.test(t)),posted=headers.findIndex(t=>/등록일|작성일|Created Date|Posted Date/i.test(t));
-    const items=[];
-    const pattern=/^(\d{4})[.-](\d{1,2})[.-](\d{1,2})(?:\s+(\d\d:\d\d))?$/;
-    let missed=0;
-    for(const row of table.querySelectorAll('tbody tr')){
-      const cells=row.cells;
-      let name=cells[title]?.innerText,stamp=cells[posted]?.innerText;
-      if(cells.length===1){
-        // The compact layout puts a title block and a separate metadata block in one cell.
-        name=cells[0].querySelector(':scope > div:first-child > span')?.innerText;
-        stamp=Array.from(cells[0].querySelectorAll(':scope > div:nth-child(2) span'),s=>s.innerText.trim()).find(s=>pattern.test(s));
-      }
-      const v=stamp?.trim().match(pattern);
-      const time=v&&date(v[1]+'-'+v[2].padStart(2,'0')+'-'+v[3].padStart(2,'0')+'T'+(v[4]||'00:00')+':00+09:00');
-      if(!time||!label(name)){missed++;continue}
-      items.push({kind:'board',title:label(name),time});
-    }
-    return {items,missed};
-  }
   async function learning(course,tool,entry,ref){
     const scale=Math.min(1,stage.clientWidth/1280);
     stage.style.height='150px';
@@ -117,6 +169,7 @@ async function readKoreaCourses(){
     frame.src='/courses/'+course+'/external_tools/'+tool;
     let clicked=false,stable=0,last=-1,reason='도구 화면을 열지 못함';
     const until=Date.now()+16000;
+    let prior='',best=null;
     try{
       while(Date.now()<until&&!abort.signal.aborted){
         await delay(320);
@@ -142,18 +195,32 @@ async function readKoreaCourses(){
           }
         }else{
           reason='글 목록 로딩 시간 초과';
-          if(/^(?:(?:등록된 )?게시(?:글|물)이 없습니다|There are no posts|No posts found)\.?$/im.test(body))return [];
+          const empty=/^(?:(?:등록된 )?게시(?:글|물)이 없습니다|There are no posts|No posts found)\.?$/im.test(body);
+          let current=null;
           for(const table of doc.querySelectorAll('table')){
             if(!table.querySelector('tbody tr'))continue;
-            const {items,missed}=materials(table);
-            if(items.length){
-              if(missed)entry.issues.push('자료실 '+missed+'행 형식 미확인');
-              return items;
-            }
-            if(missed)reason='글 제목·등록일 형식 미지원';
+            const result=materials(table);
+            if(!current||result.items.length>current.items.length)current=result;
           }
-          if(/게시(글|물)이 없습니다/.test(doc.body.innerText))return [];
+          if(current?.items.length){
+            const key=JSON.stringify(current.items);
+            stable=prior===key?stable+1:0;prior=key;
+            best=current;
+            if(!current.missed&&stable>=2){
+              if(current.fixes.length)entry.notes.push('자료실 보정 · '+current.fixes.join(', '));
+              return current.items;
+            }
+          }else if(empty&&!best){
+            if(++stable>=3)return [];
+          }else{
+            stable=0;prior='';
+            if(current?.missed)reason='읽지 못한 항목 · '+current.problem;
+          }
         }
+      }
+      if(best){
+        if(best.missed)entry.issues.push('자료실 미확인 · '+best.problem);
+        return best.items;
       }
       throw problem(reason);
     }finally{frame.remove();stage.style.height=''}

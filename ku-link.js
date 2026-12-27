@@ -78,18 +78,19 @@ function install({$,esc,dialog,button,modal,commit,get}){
     const checked=get().kuLast;
     dialog('고려대 LMS 가져오기',`<p class="helper">PC에서 처음 한 번만 즐겨찾기를 추가하세요. 그다음부터는 고대 LMS에서 즐겨찾기를 누르면 수강 과목을 한 번에 확인해요.</p>
       <div class="kuBox"><b>아래 버튼을 북마크바로 끌어 놓으세요.</b>
-      <a id="kuMark" draggable="true" title="고대 수업 확인 v2">고대 수업 확인 v2</a>
+      <a id="kuMark" draggable="true" title="고대 수업 확인 v3">고대 수업 확인 v3</a>
       <span class="fine" id="kuHint">Chrome에서 북마크바가 안 보이면 Ctrl + Shift + B</span></div>
-      <p class="fine">기존 북마크는 자동으로 바뀌지 않아요. 자료실과 영어 마감일 수정본은 v2를 새로 저장해 실행하세요.</p>
+      <p class="fine">기존 북마크는 자동으로 바뀌지 않아요. 강의자료실을 다시 확인하려면 v3를 새로 저장하세요.</p>
       <ol><li><a class="kuLogin" href="https://lms.korea.ac.kr/" target="_blank" rel="noopener noreferrer">고대 LMS 열기 ↗</a>에서 로그인 후 <b>내 강의실</b>로 이동하세요.</li>
-      <li>주소가 <b>mylms.korea.ac.kr</b>인 화면에서 저장한 <b>고대 수업 확인</b>을 누르세요.</li>
+      <li>주소가 <b>mylms.korea.ac.kr</b>인 화면에서 저장한 <b>고대 수업 확인 v3</b>를 누르세요.</li>
       <li>조회가 끝나면 <b>수업 알림에서 확인</b>을 눌러 과목별 결과를 검토하고 저장하세요.</li></ol>
       <p class="fine">과제·퀴즈, 최근 30일 공지, 주차학습 영상, 강의자료실 첫 페이지를 확인해요. 실행한 시점에만 갱신해요. 과목 구성과 브라우저 정책에 따라 일부 목록이 열리지 않을 수 있어요.</p>
       <p class="fine">즐겨찾기는 로그인된 LMS에서 실행되는 스크립트예요. 비밀번호를 입력받지 않으며 선택한 자료는 브라우저에만 저장해요. <a href="./ku-reader.js" target="_blank" rel="noopener noreferrer" class="kuLogin">코드 확인 ↗</a></p>
       ${checked?'<p class="fine">마지막 반영 · '+KuAlerts.formatTime(checked)+'</p>':''}
+      ${get().items.some(x=>x.ku)?button('kuBoard','강의자료실 목록만 보완하기','','wide'):''}
       <details><summary>창 연결이 안 되거나 파일을 저장했다면</summary>${fileBox}</details>`);
     const mark=$('kuMark');
-    mark.href='javascript:'+encodeURIComponent('void ('+readKoreaCourses.toString()+')()');
+    mark.href='javascript:'+encodeURIComponent('void ('+readKoreaCourses.toString()+')('+readKuMaterials.toString()+')');
     mark.addEventListener('click',e=>{e.preventDefault();$('kuHint').textContent='여기서는 버튼을 북마크바에 끌어 놓고, LMS 내 강의실에서 저장한 북마크를 누르세요.'});
   }
   function review(packet){
@@ -106,7 +107,7 @@ function install({$,esc,dialog,button,modal,commit,get}){
     }).join('');
     dialog('고대 수업 '+count+'건 확인',`<p class="helper">${KuAlerts.formatTime(at)} · ${courses.length}과목<br>선택한 과목을 이 브라우저에 저장해요. 목록에 없거나 확인하지 못한 항목은 기존 기록을 유지해요.</p>
     ${at<get().kuLast?'<p class="warn">이전 조회 결과예요. 더 최근에 확인한 항목은 덮어쓰지 않아요.</p>':''}
-    ${pending.reader!==2?'<p class="warn">이전 북마크로 조회했어요. 고대 LMS 가져오기에서 v2를 새로 저장하면 자료실과 영어 날짜를 더 정확히 읽어요.</p>':''}
+    ${pending.reader!==3?'<p class="warn">이전 북마크로 조회했어요. 자료실 글이 빠졌다면 고대 LMS 가져오기에서 v3를 새로 저장해 주세요.</p>':''}
     ${groups}<div class="savebar">${button('kuCommit','선택한 과목 반영','','wide primary')}</div>`);
   }
   function showReview(packet){
@@ -139,6 +140,23 @@ function install({$,esc,dialog,button,modal,commit,get}){
   }
   function action(act){
     if(act==='kuGuide'){guide();return true}
+    if(act==='kuBoard'){
+      const choices=new Map(get().items.filter(x=>x.ku).map(x=>[x.courseId,x.course]));
+      dialog('강의자료실 목록 보완',`<p class="helper">조회하지 못한 과목의 자료실만 추가해요. 기존 과제와 영상은 유지돼요.</p>
+        <label>수강 과목<select id="kuBoardCourse"><option value="">과목 선택</option>${[...choices].map(([id,name])=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('')}</select></label>
+        <label>강의자료실 표<textarea id="kuBoardText" rows="6" maxlength="200000" autocomplete="off" spellcheck="false" placeholder="게시글 제목&#9;2026-03-02 10:00"></textarea></label>
+        <p class="fine">PC에서 복사한 표 또는 제목과 등록일시를 탭으로 구분한 목록을 붙여 넣으세요. 제목과 시각만 이 브라우저에 저장해요.</p>
+        ${button('kuBoardRead','목록 확인','','wide primary')}`);
+      return true;
+    }
+    if(act==='kuBoardRead'){
+      const x=get().items.find(row=>row.ku&&row.courseId===$('kuBoardCourse').value);
+      if(!x)throw Error('수강 과목을 선택해 주세요.');
+      const {items,missed,problem}=readKuMaterials($('kuBoardText').value);
+      if(missed||!items.length)throw Error(problem?'다시 확인해 주세요. '+problem:'제목과 등록일시가 포함된 목록을 넣어 주세요.');
+      review({type:'ku-reader-1',reader:3,at:Date.now(),courses:[{id:x.courseId.slice(3),course:x.course,items,covered:['board']}]});
+      return true;
+    }
     if(act!=='kuCommit')return false;
     if(!pending)throw Error('가져올 수업 정보를 다시 확인해 주세요.');
     const selected=Array.from(modal.querySelectorAll('[data-course]:checked'),el=>pending.courses[Number(el.dataset.course)]);
