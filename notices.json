@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T02:51:08+00:00",
+  "updated": "2026-12-28T11:22:35+00:00",
   "boards": {
     "ku-study": {
       "school": "ku",
@@ -31,7 +31,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/2/000110000000002540/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-28T02:51:08+00:00",
+      "checked": "2026-12-28T11:22:35+00:00",
       "stale": false
     },
     "ku-grant": {
@@ -100,7 +100,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/3/000100000000003602/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-28T02:51:08+00:00",
+      "checked": "2026-12-28T11:22:35+00:00",
       "stale": false
     },
     "hy-grant": {
@@ -181,7 +181,7 @@
           "url": "https://sc.hanyang.ac.kr/-12?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=149513"
         }
       ],
-      "checked": "2026-12-28T02:51:08+00:00",
+      "checked": "2026-12-28T11:22:35+00:00",
       "stale": false
     },
     "kh-study": {
@@ -250,7 +250,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=320347"
         }
       ],
-      "checked": "2026-12-28T02:51:08+00:00",
+      "checked": "2026-12-28T11:22:35+00:00",
       "stale": false
     },
     "kh-grant": {
@@ -319,7 +319,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323839"
         }
       ],
-      "checked": "2026-12-28T02:51:08+00:00",
+      "checked": "2026-12-28T11:22:35+00:00",
       "stale": false
     },
     "kh-general": {
@@ -332,6 +332,24 @@
           "title": "서울 [국제교육원(서울)] 2026-6차 겨울 정규 외국어 강좌 모집 공지",
           "date": "2026-12-28",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323729"
+        },
+        {
+          "id": "kh-general-323908",
+          "title": "공통 2027 의학계열 융합 심포지엄(Magnolia Health Nexus) 학생 학술 포스터 공모 안내(~...",
+          "date": "2026-12-28",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323908"
+        },
+        {
+          "id": "kh-general-323083",
+          "title": "국제 [교수학습개발원] 국제C 학부생을 위한 학습컨설팅 신청 안내(12-1월)",
+          "date": "2026-12-28",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323083"
+        },
+        {
+          "id": "kh-general-323450",
+          "title": "공통 [교수학습개발원] 경희야, 대학생활 꿀팁 궁금해? 「슬기로운 경희생활」 시리즈 특강 수강 안내",
+          "date": "2026-12-28",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323450"
         },
         {
           "id": "kh-general-323903",
@@ -352,43 +370,25 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323894"
         },
         {
-          "id": "kh-general-323887",
-          "title": "서울 [서울C] 2027-1학기 서울C 후마니타스칼리지 교육조교(TA) 모집 공고",
-          "date": "2026-12-23",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323887"
-        },
-        {
           "id": "kh-general-323889",
           "title": "공통 2026학년도 신입생 사교육 영향평가 설문조사 실시 안내 ★커피 기프티콘 증정★",
           "date": "2026-12-23",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323889"
         },
         {
+          "id": "kh-general-323887",
+          "title": "서울 [서울C] 2027-1학기 서울C 후마니타스칼리지 교육조교(TA) 모집 공고",
+          "date": "2026-12-23",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323887"
+        },
+        {
           "id": "kh-general-323884",
           "title": "공통 [추천채용] [EK그룹] 영업 / 사이트기획·운영 / 마케팅 / 콘텐츠 개발 / MD / 이러닝 / 글로...",
           "date": "2026-12-22",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323884"
-        },
-        {
-          "id": "kh-general-323879",
-          "title": "국제 [펀앤조이 체육교실] 유아체육 강사 및 어린이 행사 운영 신입 추천채용",
-          "date": "2026-12-22",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323879"
-        },
-        {
-          "id": "kh-general-323875",
-          "title": "국제 [진행] ★2026-2학기(방학중) 국가근로 모집 공고(국제 장애학생지원센터)★",
-          "date": "2026-12-22",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323875"
-        },
-        {
-          "id": "kh-general-323874",
-          "title": "공통 [수원YWCA]「겨울방학 런앤런」 방학 특화프로그램 교육봉사자 모집(교육 기획 및 운영)",
-          "date": "2026-12-22",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323874"
         }
       ],
-      "checked": "2026-12-28T02:51:08+00:00",
+      "checked": "2026-12-28T11:22:35+00:00",
       "stale": false
     }
   }
