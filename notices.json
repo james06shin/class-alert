@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T22:52:16+00:00",
+  "updated": "2026-12-28T02:51:08+00:00",
   "boards": {
     "ku-study": {
       "school": "ku",
@@ -31,7 +31,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/2/000110000000002540/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-27T22:52:16+00:00",
+      "checked": "2026-12-28T02:51:08+00:00",
       "stale": false
     },
     "ku-grant": {
@@ -100,7 +100,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/3/000100000000003602/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-27T22:52:16+00:00",
+      "checked": "2026-12-28T02:51:08+00:00",
       "stale": false
     },
     "hy-grant": {
@@ -181,7 +181,7 @@
           "url": "https://sc.hanyang.ac.kr/-12?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=149513"
         }
       ],
-      "checked": "2026-12-27T22:52:16+00:00",
+      "checked": "2026-12-28T02:51:08+00:00",
       "stale": false
     },
     "kh-study": {
@@ -189,6 +189,12 @@
       "label": "학사",
       "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200317",
       "posts": [
+        {
+          "id": "kh-study-323905",
+          "title": "공통 2026학년도 동계 계절학기 성적정정기간 변경 안내",
+          "date": "2026-12-28",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=323905"
+        },
         {
           "id": "kh-study-323886",
           "title": "공통 2027학년도 1학기 학부 수강신청 안내(붙임자료 필독)",
@@ -206,12 +212,6 @@
           "title": "국제 [예비군연대본부] 2027학년도 1학기 예비군 전입신고 안내",
           "date": "2026-12-21",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=323868"
-        },
-        {
-          "id": "kh-study-323861",
-          "title": "공통 2027학년도 1학기 복학 신청 안내",
-          "date": "2026-12-18",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=323861"
         },
         {
           "id": "kh-study-323848",
@@ -250,7 +250,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=320347"
         }
       ],
-      "checked": "2026-12-27T22:52:16+00:00",
+      "checked": "2026-12-28T02:51:08+00:00",
       "stale": false
     },
     "kh-grant": {
@@ -319,7 +319,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323839"
         }
       ],
-      "checked": "2026-12-27T22:52:16+00:00",
+      "checked": "2026-12-28T02:51:08+00:00",
       "stale": false
     },
     "kh-general": {
@@ -327,6 +327,18 @@
       "label": "일반",
       "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200316",
       "posts": [
+        {
+          "id": "kh-general-323729",
+          "title": "서울 [국제교육원(서울)] 2026-6차 겨울 정규 외국어 강좌 모집 공지",
+          "date": "2026-12-28",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323729"
+        },
+        {
+          "id": "kh-general-323903",
+          "title": "국제 [국제] 2027학년도 1학기 후마니타스칼리지(국제) 행정실 조교모집 공고",
+          "date": "2026-12-28",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323903"
+        },
         {
           "id": "kh-general-323895",
           "title": "공통 [인천공항X점프] 인천공항 가치점프 7기 장학샘 모집(~1/7)",
@@ -374,21 +386,9 @@
           "title": "공통 [수원YWCA]「겨울방학 런앤런」 방학 특화프로그램 교육봉사자 모집(교육 기획 및 운영)",
           "date": "2026-12-22",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323874"
-        },
-        {
-          "id": "kh-general-323873",
-          "title": "공통 [수원YWCA] 방학 중 초등돌봄교실 교육봉사자 모집(프로그램 보조)",
-          "date": "2026-12-22",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323873"
-        },
-        {
-          "id": "kh-general-323450",
-          "title": "공통 [교수학습개발원] 경희야, 대학생활 꿀팁 궁금해? 「슬기로운 경희생활」 시리즈 특강 수강 안내",
-          "date": "2026-12-21",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323450"
         }
       ],
-      "checked": "2026-12-27T22:52:16+00:00",
+      "checked": "2026-12-28T02:51:08+00:00",
       "stale": false
     }
   }
