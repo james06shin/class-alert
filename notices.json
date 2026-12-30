@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T20:28:38+00:00",
+  "updated": "2026-12-30T01:37:36+00:00",
   "boards": {
     "ku-study": {
       "school": "ku",
@@ -25,7 +25,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/2/000110000000002540/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-29T20:28:38+00:00",
+      "checked": "2026-12-30T01:37:36+00:00",
       "stale": false
     },
     "ku-grant": {
@@ -94,7 +94,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/3/000100000000003602/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-29T20:28:38+00:00",
+      "checked": "2026-12-30T01:37:36+00:00",
       "stale": false
     },
     "hy-grant": {
@@ -175,7 +175,7 @@
           "url": "https://sc.hanyang.ac.kr/-12?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=149513"
         }
       ],
-      "checked": "2026-12-29T20:28:38+00:00",
+      "checked": "2026-12-30T01:37:36+00:00",
       "stale": false
     },
     "kh-study": {
@@ -244,7 +244,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=320347"
         }
       ],
-      "checked": "2026-12-29T20:28:38+00:00",
+      "checked": "2026-12-30T01:37:36+00:00",
       "stale": false
     },
     "kh-grant": {
@@ -313,7 +313,7 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323846"
         }
       ],
-      "checked": "2026-12-29T20:28:38+00:00",
+      "checked": "2026-12-30T01:37:36+00:00",
       "stale": false
     },
     "kh-general": {
@@ -321,6 +321,12 @@
       "label": "일반",
       "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200316",
       "posts": [
+        {
+          "id": "kh-general-323889",
+          "title": "공통 (안내) 2026학년도 신입생 사교육 영향평가 설문조사 실시 안내 ★커피 기프티콘 증정★",
+          "date": "2026-12-30",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323889"
+        },
         {
           "id": "kh-general-323913",
           "title": "공통 [호텔관광학계열 종합행정실] 2027학년도 1학기 교육조교(TA, Ⅰ유형) 모집",
@@ -370,19 +376,13 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323894"
         },
         {
-          "id": "kh-general-323889",
-          "title": "공통 2026학년도 신입생 사교육 영향평가 설문조사 실시 안내 ★커피 기프티콘 증정★",
-          "date": "2026-12-23",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323889"
-        },
-        {
           "id": "kh-general-323887",
           "title": "서울 [서울C] 2027-1학기 서울C 후마니타스칼리지 교육조교(TA) 모집 공고",
           "date": "2026-12-23",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323887"
         }
       ],
-      "checked": "2026-12-29T20:28:38+00:00",
+      "checked": "2026-12-30T01:37:36+00:00",
       "stale": false
     }
   }
