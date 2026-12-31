@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T10:48:14+00:00",
+  "updated": "2026-12-31T18:42:06+00:00",
   "boards": {
     "ku-study": {
       "school": "ku",
@@ -31,7 +31,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/2/000110000000002540/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-31T10:48:14+00:00",
+      "checked": "2026-12-31T18:42:06+00:00",
       "stale": false
     },
     "ku-grant": {
@@ -100,7 +100,7 @@
           "url": "https://www.korea.ac.kr/portalBoard/ko/3/000100000000003602/portalBoardView.do"
         }
       ],
-      "checked": "2026-12-31T10:48:14+00:00",
+      "checked": "2026-12-31T18:42:06+00:00",
       "stale": false
     },
     "hy-grant": {
@@ -181,7 +181,7 @@
           "url": "https://sc.hanyang.ac.kr/-12?p_p_id=kr_ac_hanyang_bbs_web_portlet_BbsPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_action=view_message&_kr_ac_hanyang_bbs_web_portlet_BbsPortlet_messageId=149513"
         }
       ],
-      "checked": "2026-12-31T10:48:14+00:00",
+      "checked": "2026-12-31T18:42:06+00:00",
       "stale": false
     },
     "kh-study": {
@@ -238,19 +238,19 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=323868"
         },
         {
-          "id": "kh-study-323848",
-          "title": "공통 [공통] 2026학년도 동계 계절학기 2차 폐강 및 수업료 환불(수강취소) 안내",
-          "date": "2026-12-17",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=323848"
-        },
-        {
           "id": "kh-study-323813",
           "title": "서울 [서울] 2026학년도 1학기 서울캠퍼스 대학영어 레벨테스트 안내 (재학생 대상)",
           "date": "2026-12-14",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=323813"
+        },
+        {
+          "id": "kh-study-323730",
+          "title": "공통 2026학년도 전기(2027년 2월) 학사학위취득유예 신청 안내",
+          "date": "2026-12-04",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200317&boardId=323730"
         }
       ],
-      "checked": "2026-12-31T10:48:14+00:00",
+      "checked": "2026-12-31T18:42:06+00:00",
       "stale": false
     },
     "kh-grant": {
@@ -275,12 +275,6 @@
           "title": "공통 2027학년도 40기 재단법인 용운장학재단 장학생 모집 안내",
           "date": "2026-12-29",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323782"
-        },
-        {
-          "id": "kh-grant-323890",
-          "title": "공통 [(서울)대외협력팀] 2027학년도 경희인턴 모집 안내",
-          "date": "2026-12-23",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323890"
         },
         {
           "id": "kh-grant-323888",
@@ -317,9 +311,15 @@
           "title": "서울 2027년 종근당고촌재단 생활비 장학생 및 고촌학사 입사생 모집 안내",
           "date": "2026-12-21",
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323876"
+        },
+        {
+          "id": "kh-grant-323846",
+          "title": "공통 2027학년도 20기 MBK장학생 선발 안내",
+          "date": "2026-12-17",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200318&boardId=323846"
         }
       ],
-      "checked": "2026-12-31T10:48:14+00:00",
+      "checked": "2026-12-31T18:42:06+00:00",
       "stale": false
     },
     "kh-general": {
@@ -327,12 +327,6 @@
       "label": "일반",
       "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/list.do?menuNo=200316",
       "posts": [
-        {
-          "id": "kh-general-323939",
-          "title": "공통 교육부 전국 대학 권고에 따른 인포21.포털 일시 중단 안내(1/1(금) ~ 1/3(일))",
-          "date": "2026-12-31",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323939"
-        },
         {
           "id": "kh-general-323887",
           "title": "서울 [서울C] 2027-1학기 서울C 후마니타스칼리지 교육조교(TA) 모집 공고",
@@ -382,13 +376,19 @@
           "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323889"
         },
         {
-          "id": "kh-general-323913",
-          "title": "공통 [호텔관광학계열 종합행정실] 2027학년도 1학기 교육조교(TA, Ⅰ유형) 모집",
+          "id": "kh-general-323083",
+          "title": "국제 [교수학습개발원] 국제C 학부생을 위한 학습컨설팅 신청 안내(12-1월)",
           "date": "2026-12-29",
-          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323913"
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323083"
+        },
+        {
+          "id": "kh-general-323450",
+          "title": "공통 [교수학습개발원] 경희야, 대학생활 꿀팁 궁금해? 「슬기로운 경희생활」 시리즈 특강 마감 연장~!!!",
+          "date": "2026-12-29",
+          "url": "https://www.khu.ac.kr/kor/user/bbs/BMSR00040/view.do?menuNo=200316&boardId=323450"
         }
       ],
-      "checked": "2026-12-31T10:48:14+00:00",
+      "checked": "2026-12-31T18:42:06+00:00",
       "stale": false
     }
   }
